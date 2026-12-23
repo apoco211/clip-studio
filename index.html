@@ -4,10 +4,10 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#0f172a" />
-<title>콘텐츠 스튜디오 — v1.1</title>
+<title>콘텐츠 스튜디오 — v1.2</title>
 <script>
   /* ── 전원 공통 설정: 이 한 곳만 수정하면 전체 수강생 화면에 반영됩니다 ── */
-  window.CLIP_STUDIO_CONFIG = { endpoint: "", version: "v1.1" };
+  window.CLIP_STUDIO_CONFIG = { endpoint: "", version: "v1.2" };
 </script>
 <style>
   @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
@@ -262,11 +262,46 @@
   }
   .step-branch.video{background:var(--brand-soft);color:#166534}
   @media(max-width:359px){.branch-grid{grid-template-columns:1fr}}
+
+  /* ── v1.2 소재 소스 3종 다중 선택 ── */
+  .source-box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px}
+  .source-checks{display:grid;grid-template-columns:1fr;gap:8px}
+  @media(min-width:640px){.source-checks{grid-template-columns:repeat(3,1fr)}}
+  .source-check{
+    display:flex;align-items:center;gap:9px;padding:10px 11px;border:1.5px solid var(--line);border-radius:12px;
+    cursor:pointer;background:#fff;min-width:0;transition:.15s;
+  }
+  .source-check:hover{border-color:#94a3b8}
+  .source-check input[type="checkbox"]{width:18px;height:18px;accent-color:var(--brand);flex:none}
+  .source-check b{font-size:13px;font-weight:800;letter-spacing:-.01em;line-height:1.3}
+  .source-check.on{border-color:var(--accent);background:#f8fbff}
+  .source-inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .source-inputs[hidden]{display:none}
+  @media(max-width:359px){.source-inputs{grid-template-columns:1fr}}
+  .source-input-wrap{min-width:0}
+  .source-input-wrap label{display:block;font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:4px}
+  .source-input{
+    width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;
+    font-family:inherit;font-size:13px;color:var(--ink);background:#fff;min-width:0;
+  }
+  .source-input:focus{outline:none;border-color:var(--accent)}
+  .source-meta{font-size:11.5px;color:var(--muted);font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .topic-top .topic-src{
+    font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:#f1f5f9;color:#475569;white-space:nowrap;flex:none;
+  }
+  .topic-src.industry{background:#e0f2fe;color:#0369a1}
+  .topic-src.hot_issue{background:#fee2e2;color:#b91c1c}
+  .topic-src.hq_strategy{background:var(--brand-soft);color:#166534}
+  .topic-hint{font-size:11.5px;color:#64748b;margin-top:6px;font-weight:600}
+  .topic-empty{
+    font-size:13px;color:var(--muted);background:#fff;border:1px dashed #cbd5e1;border-radius:14px;
+    padding:16px;text-align:center;margin-bottom:12px;
+  }
 </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">🎨 콘텐츠 스튜디오 <span class="badge" id="ver-badge">독립 PWA v1.1</span></div>
+    <div class="brand">🎨 콘텐츠 스튜디오 <span class="badge" id="ver-badge">독립 PWA v1.2</span></div>
     <button type="button" class="who-btn" id="who" title="닉네임·발행 현황 공유 설정 바꾸기">수강생 전용 · 0원 구조</button>
   </header>
 
@@ -284,28 +319,40 @@
       <button class="tab" data-t="t4">④ 완성·발행</button>
     </nav>
 
-    <!-- ① 오늘의 소재 -->
+    <!-- ① 오늘의 소재 (v1.2: 소스 3종 다중 선택 · 중앙 strategies.json) -->
     <section class="panel active" id="t1">
-      <div class="sec-title">오늘의 추천 소재 3개</div>
-      <div class="sec-sub">매일 07:30 자동 수집 · 하나만 탭하면 바로 다음 단계로 넘어가요</div>
+      <div class="sec-title">오늘의 추천 소재</div>
+      <div class="sec-sub">소스를 체크해 고르고, 마음에 드는 카드 하나만 탭하세요</div>
 
-      <article class="topic-card selected" data-topic="단골 손님이 친구를 데려오는 진짜 이유">
-        <div class="topic-top"><span class="chip green">추천 · 조회수 2.6×</span><span style="font-size:12px;color:#64748b">45초 예상</span></div>
-        <h3>1. 단골 손님이 친구를 데려오는 진짜 이유</h3>
-        <p>리뷰 이벤트 대신 ‘아는 사람 추천’이 재방문을 만드는 짧은 비교 스토리</p>
-      </article>
+      <div class="source-box" id="source-box" role="group" aria-label="소재 소스 선택">
+        <div class="source-checks" id="source-checks">
+          <label class="source-check" for="src-industry">
+            <input type="checkbox" class="source-cb" id="src-industry" data-source="industry" checked />
+            <b>🏪 내 업종 벤치마킹</b>
+          </label>
+          <label class="source-check" for="src-hot_issue">
+            <input type="checkbox" class="source-cb" id="src-hot_issue" data-source="hot_issue" checked />
+            <b>🔥 요즘 뜨는 핫이슈</b>
+          </label>
+          <label class="source-check" for="src-hq_strategy">
+            <input type="checkbox" class="source-cb" id="src-hq_strategy" data-source="hq_strategy" checked />
+            <b>🎯 본부 추천 전략</b>
+          </label>
+        </div>
+        <div class="source-inputs" id="industry-inputs" hidden>
+          <div class="source-input-wrap">
+            <label for="my-industry">내 업종</label>
+            <input class="source-input" id="my-industry" type="text" maxlength="30" placeholder="예: 카페 · 꽃집 · 네일" autocomplete="off" />
+          </div>
+          <div class="source-input-wrap">
+            <label for="my-keyword">핵심 키워드</label>
+            <input class="source-input" id="my-keyword" type="text" maxlength="30" placeholder="예: 원두 · 단골 · 선물" autocomplete="off" />
+          </div>
+        </div>
+      </div>
+      <div class="source-meta" id="source-meta"></div>
 
-      <article class="topic-card" data-topic="사장님이 절대 포기 안 하는 우리 가게 한 가지">
-        <div class="topic-top"><span class="chip">조회수 2.1×</span><span style="font-size:12px;color:#64748b">40초 예상</span></div>
-        <h3>2. 사장님이 절대 포기 안 하는 우리 가게 한 가지</h3>
-        <p>손님한테 정말 주고 싶은 자부심 1가지를 담담하게 들려주는 신뢰 클립</p>
-      </article>
-
-      <article class="topic-card" data-topic="처음 오신 분들이 가장 많이 놀라는 포인트">
-        <div class="topic-top"><span class="chip">조회수 2.0×</span><span style="font-size:12px;color:#64748b">35초 예상</span></div>
-        <h3>3. 처음 오신 분들이 가장 많이 놀라는 포인트</h3>
-        <p>질문 후크로 시선 잡고 3컷으로 핵심만 보여 주는 신규 유입용 클립</p>
-      </article>
+      <div id="topic-list"></div>
 
       <button class="btn btn-primary" onclick="go('t2')">이 소재로 진행하기 →</button>
     </section>
@@ -465,7 +512,7 @@
       </div>
     </section>
 
-    <div class="foot-note">콘텐츠 스튜디오 v1.1 · 개인 업무보드와 완전 분리 · <a class="coach-link" href="admin.html">코칭 보드 →</a></div>
+    <div class="foot-note">콘텐츠 스튜디오 v1.2 · 개인 업무보드와 완전 분리 · <a class="coach-link" href="admin.html">코칭 보드 →</a></div>
   </main>
 
   <!-- 최초 1회 수강생 정보 · 발행 현황 코칭 보드 공유 동의(옵트인) -->
@@ -500,6 +547,33 @@
   var REQUESTS_KEY = 'clip_studio_requests_v1';
   var LOGS_KEY = 'clip_studio_logs_v1';
   var UI_KEY = 'clip_studio_ui_v1';
+  var SOURCES_KEY = 'clip_studio_sources_v1';
+  var SOURCE_DEFS = [
+    { key: 'industry', emoji: '🏪', label: '내 업종 벤치마킹' },
+    { key: 'hot_issue', emoji: '🔥', label: '요즘 뜨는 핫이슈' },
+    { key: 'hq_strategy', emoji: '🎯', label: '본부 추천 전략' }
+  ];
+  var SOURCE_KEYS = ['industry', 'hot_issue', 'hq_strategy'];
+  var SOURCE_MIX_ORDER = ['hq_strategy', 'hot_issue', 'industry'];
+  var SOURCE_LABELS = { industry: '🏪 내 업종', hot_issue: '🔥 핫이슈', hq_strategy: '🎯 본부 추천' };
+  /* strategies.json fetch 실패 시 자동 폴백 (파일 내용과 동일한 기본값) */
+  var DEFAULT_STRATEGIES = {
+    industry: [
+      { title: '같은 업종에서 잘 되는 가게는 첫 화면이 다르다', hook: '우리 업종에서 손님이 먼저 반응하는 포인트 한 가지를 내 가게에 맞게 바꿔 보는 비교 스토리', tag: '업종 벤치마킹', industryHint: '카페·베이커리·음식점' },
+      { title: '손님이 우리 업종에 꼭 묻는 질문 하나', hook: '업종 특성상 반복되는 질문에 사장님이 직접 답해 주는 신뢰 클립', tag: '자주 묻는 질문', industryHint: '미용·네일·뷰티·피부' },
+      { title: '우리 업종에서 손님이 예약 전에 가장 많이 찾는 것', hook: '첫 방문 전에 고객이 확인하는 포인트를 사장님 시선으로 짚어 주는 클립', tag: '첫 방문 포인트', industryHint: '음식점·배달·반찬·꽃집' }
+    ],
+    hot_issue: [
+      { title: '연말 마감 전에 사장님이 꼭 챙겨야 할 한 가지', hook: '12월 막바지에 손님이 몰리는 이유와 그때 놓치기 쉬운 한 가지를 짧게', tag: '연말 시즌', industryHint: '전 업종' },
+      { title: '새해 계획을 세우는 손님에게 건네는 한마디', hook: '연초마다 반복되는 다짐을 우리 가게 이야기로 자연스럽게 연결하는 후크', tag: '신년 시즌', industryHint: '전 업종' },
+      { title: '요즘 손님이 가게에 바라는 것 1위', hook: '요즘 유행하는 소비 트렌드를 우리 가게의 작은 변화로 보여 주는 클립', tag: '요즘 트렌드', industryHint: '전 업종' }
+    ],
+    hq_strategy: [
+      { title: '단골 손님이 친구를 데려오는 진짜 이유', hook: '리뷰 이벤트 대신 ‘아는 사람 추천’이 재방문을 만드는 짧은 비교 스토리', tag: '추천 · 조회수 2.6×', industryHint: '전 업종' },
+      { title: '사장님이 절대 포기 안 하는 우리 가게 한 가지', hook: '손님한테 정말 주고 싶은 자부심 1가지를 담담하게 들려주는 신뢰 클립', tag: '조회수 2.1×', industryHint: '전 업종' },
+      { title: '처음 오신 분들이 가장 많이 놀라는 포인트', hook: '질문 후크로 시선 잡고 3컷으로 핵심만 보여 주는 신규 유입용 클립', tag: '조회수 2.0×', industryHint: '전 업종' }
+    ]
+  };
   var MODE_LABELS = { marketing: '마케팅 모드', affiliate: '브랜드 커넥트·제휴 모드' };
   var OUTPUT_LABELS = { text_first: '📝 글 먼저', video_first: '🎬 바로 영상' };
   var PLATFORM_DEFAULTS = {
@@ -510,12 +584,12 @@
   var DEFAULT_COPY_TEXT = '';
   var DEFAULT_HOOK_TEXT = '';
   var DEFAULT_SUB_TEXT = '';
-  var state = { profile: null, build: null, pollTimer: null, pollTries: 0, profileMode: 'first', mode: 'marketing', outputType: 'video_first', textResult: null };
+  var state = { profile: null, build: null, pollTimer: null, pollTries: 0, profileMode: 'first', mode: 'marketing', outputType: 'video_first', textResult: null, sources: { selected: SOURCE_KEYS.slice(), industry: '', keyword: '' }, strategies: null, strategySource: '', topicCards: [], topicNote: '' };
 
   var tabs = document.querySelectorAll('.tab');
   var panels = document.querySelectorAll('.panel');
 
-  function configVersion(){ return String(CFG.version || 'v1.1'); }
+  function configVersion(){ return String(CFG.version || 'v1.2'); }
   function getEndpoint(){ return String(CFG.endpoint || '').trim(); }
   function pad2(n){ return (n < 10 ? '0' : '') + n; }
 
@@ -747,6 +821,285 @@
       }
     }
     return out;
+  }
+
+  /* ── v1.2 ① 소재: 소스 3종 다중 선택 + 중앙 strategies.json ── */
+  function normalizeSourceKeys(list){
+    var arr;
+    if(Object.prototype.toString.call(list) === '[object Array]') arr = list;
+    else if(typeof list === 'string') arr = list.split(',');
+    else arr = [];
+    var out = [];
+    for(var i = 0; i < arr.length; i++){
+      var k = String(arr[i] === null || arr[i] === undefined ? '' : arr[i]).trim().toLowerCase();
+      if(SOURCE_KEYS.indexOf(k) !== -1 && out.indexOf(k) === -1) out.push(k);
+    }
+    return out;
+  }
+  function pickStrategyCards(raw, key){
+    if(!raw || typeof raw !== 'object') return [];
+    var node = (raw.strategies && typeof raw.strategies === 'object') ? raw.strategies[key] : raw[key];
+    var arr = null;
+    if(node && Object.prototype.toString.call(node.cards) === '[object Array]') arr = node.cards;
+    else if(Object.prototype.toString.call(node) === '[object Array]') arr = node;
+    if(!arr) return [];
+    var out = [];
+    for(var i = 0; i < arr.length; i++){
+      var c = arr[i];
+      if(!c || typeof c !== 'object') continue;
+      var title = String(c.title === null || c.title === undefined ? '' : c.title).replace(/\s+/g, ' ').trim();
+      if(!title) continue;
+      out.push({
+        title: title.slice(0, 120),
+        hook: String(c.hook === null || c.hook === undefined ? '' : c.hook).replace(/\s+/g, ' ').trim().slice(0, 220),
+        tag: String(c.tag === null || c.tag === undefined ? '' : c.tag).replace(/\s+/g, ' ').trim().slice(0, 40),
+        industryHint: String(c.industryHint === null || c.industryHint === undefined ? '' : c.industryHint).replace(/\s+/g, ' ').trim().slice(0, 60)
+      });
+      if(out.length >= 6) break;
+    }
+    return out;
+  }
+  function mergeStrategies(raw){
+    var merged = {};
+    for(var i = 0; i < SOURCE_KEYS.length; i++){
+      var key = SOURCE_KEYS[i];
+      var cards = pickStrategyCards(raw, key);
+      if(!cards.length) cards = pickStrategyCards(DEFAULT_STRATEGIES, key);
+      merged[key] = cards;
+    }
+    return merged;
+  }
+  function loadStrategies(){
+    state.strategies = mergeStrategies(null);
+    if(typeof fetch !== 'function'){ state.strategySource = 'fallback'; return; }
+    var url = (CFG && CFG.strategiesUrl) ? String(CFG.strategiesUrl) : 'strategies.json';
+    try {
+      fetch(url, { cache: 'no-store' }).then(function(res){
+        if(!res || !res.ok) throw new Error('http');
+        return res.json();
+      }).then(function(data){
+        state.strategySource = 'remote';
+        state.strategies = mergeStrategies(data);
+        renderTopicCards();
+      }).catch(function(){
+        state.strategySource = 'fallback';
+      });
+    } catch(e){ state.strategySource = 'fallback'; }
+  }
+  function readSourceInputs(){
+    var ind = document.getElementById('my-industry');
+    var kw = document.getElementById('my-keyword');
+    return {
+      industry: ind ? String(ind.value || '').trim().slice(0, 30) : '',
+      keyword: kw ? String(kw.value || '').trim().slice(0, 30) : ''
+    };
+  }
+  function getSelectedSources(){
+    var out = [];
+    var cbs = document.querySelectorAll('.source-cb');
+    for(var i = 0; i < cbs.length; i++){
+      if(cbs[i].checked){
+        var k = cbs[i].getAttribute('data-source');
+        if(k && out.indexOf(k) === -1) out.push(k);
+      }
+    }
+    return out;
+  }
+  function getSourceIndustry(){ return getSelectedSources().indexOf('industry') !== -1 ? readSourceInputs().industry : ''; }
+  function getSourceKeyword(){ return getSelectedSources().indexOf('industry') !== -1 ? readSourceInputs().keyword : ''; }
+  function saveSources(){
+    var vals = readSourceInputs();
+    state.sources = { selected: getSelectedSources(), industry: vals.industry, keyword: vals.keyword };
+    saveJSON(SOURCES_KEY, state.sources);
+  }
+  function loadSources(){
+    var saved = loadJSON(SOURCES_KEY, null);
+    var sel = saved ? normalizeSourceKeys(saved.selected) : [];
+    if(!sel.length) sel = SOURCE_KEYS.slice();
+    state.sources = {
+      selected: sel,
+      industry: (saved && saved.industry) ? String(saved.industry).slice(0, 30) : '',
+      keyword: (saved && saved.keyword) ? String(saved.keyword).slice(0, 30) : ''
+    };
+  }
+  function sourceTokens(str){
+    var parts = String(str || '').toLowerCase().split(/[\s,，、·/]+/);
+    var out = [];
+    for(var i = 0; i < parts.length; i++){
+      var s = parts[i].trim();
+      if(s && out.indexOf(s) === -1) out.push(s);
+    }
+    return out;
+  }
+  function cardMatchesTokens(card, tokens){
+    if(!tokens.length) return true;
+    var hay = (card.industryHint + ' ' + card.title + ' ' + card.hook + ' ' + card.tag).toLowerCase();
+    for(var i = 0; i < tokens.length; i++){
+      if(hay.indexOf(tokens[i]) !== -1) return true;
+    }
+    return false;
+  }
+  function buildMixedCards(){
+    var selected = getSelectedSources();
+    var vals = readSourceInputs();
+    var tokens = sourceTokens(vals.industry + ' ' + vals.keyword);
+    var lists = {};
+    var filtered = false, noMatch = false;
+    for(var i = 0; i < SOURCE_KEYS.length; i++){
+      var key = SOURCE_KEYS[i];
+      lists[key] = [];
+      if(selected.indexOf(key) === -1) continue;
+      var cards = (state.strategies && state.strategies[key]) ? state.strategies[key].slice() : [];
+      if(key === 'industry' && tokens.length){
+        var matched = [];
+        for(var j = 0; j < cards.length; j++){
+          if(cardMatchesTokens(cards[j], tokens)) matched.push(cards[j]);
+        }
+        if(matched.length){ lists[key] = matched; filtered = true; }
+        else { lists[key] = cards; noMatch = true; }
+      } else {
+        lists[key] = cards;
+      }
+    }
+    var order = [];
+    for(var m = 0; m < SOURCE_MIX_ORDER.length; m++){
+      if(selected.indexOf(SOURCE_MIX_ORDER[m]) !== -1) order.push(SOURCE_MIX_ORDER[m]);
+    }
+    var out = [];
+    var idx = 0;
+    var more = true;
+    while(more && idx < 10){
+      more = false;
+      for(var o = 0; o < order.length; o++){
+        var list = lists[order[o]];
+        if(list && list[idx]){ out.push({ source: order[o], card: list[idx] }); more = true; }
+      }
+      idx++;
+    }
+    return { cards: out, selected: selected, filtered: filtered, noMatch: noMatch, tokens: tokens };
+  }
+  function renderTopicCards(){
+    var listEl = document.getElementById('topic-list');
+    if(!listEl) return;
+    var prev = getSelectedTopic();
+    var mix = buildMixedCards();
+    listEl.innerHTML = '';
+    state.topicCards = mix.cards.slice();
+    if(!mix.cards.length){
+      var empty = document.createElement('div');
+      empty.className = 'topic-empty';
+      empty.textContent = '조건에 맞는 소재 카드가 없어요. 소스를 체크하거나 입력을 지워 보세요.';
+      listEl.appendChild(empty);
+    }
+    for(var i = 0; i < mix.cards.length; i++){
+      var src = mix.cards[i].source;
+      var c = mix.cards[i].card;
+      var art = document.createElement('article');
+      art.className = 'topic-card';
+      art.setAttribute('data-topic', c.title);
+      art.setAttribute('data-source', src);
+      var top = document.createElement('div');
+      top.className = 'topic-top';
+      if(c.tag){
+        var chip = document.createElement('span');
+        chip.className = 'chip' + (src === 'hq_strategy' ? ' green' : '');
+        chip.textContent = c.tag;
+        top.appendChild(chip);
+      }
+      var srcChip = document.createElement('span');
+      srcChip.className = 'topic-src ' + src;
+      srcChip.textContent = SOURCE_LABELS[src] || src;
+      top.appendChild(srcChip);
+      art.appendChild(top);
+      var h3 = document.createElement('h3');
+      h3.textContent = (i + 1) + '. ' + c.title;
+      art.appendChild(h3);
+      if(c.hook){
+        var p = document.createElement('p');
+        p.textContent = c.hook;
+        art.appendChild(p);
+      }
+      if(c.industryHint && c.industryHint !== '전 업종'){
+        var hint = document.createElement('div');
+        hint.className = 'topic-hint';
+        hint.textContent = '🏷 업종 힌트 · ' + c.industryHint;
+        art.appendChild(hint);
+      }
+      listEl.appendChild(art);
+    }
+    var cards = listEl.querySelectorAll('.topic-card');
+    var target = null;
+    for(var k = 0; k < cards.length; k++){
+      if(prev && cards[k].getAttribute('data-topic') === prev){ target = cards[k]; break; }
+    }
+    if(!target && cards.length) target = cards[0];
+    var picked = document.getElementById('picked-topic');
+    if(target){
+      target.classList.add('selected');
+      if(picked) picked.textContent = target.getAttribute('data-topic');
+    } else if(picked){
+      picked.textContent = '-';
+    }
+    var meta = document.getElementById('source-meta');
+    if(meta){
+      var txt = '선택한 소스 ' + mix.selected.length + '개 · 소재 ' + mix.cards.length + '개';
+      if(mix.filtered) txt += ' · 내 업종 필터 적용';
+      else if(mix.noMatch) txt += ' · 맞는 업종 카드가 없어 전체 업종 표시';
+      meta.textContent = txt;
+    }
+  }
+  function applySourceUi(){
+    var cbs = document.querySelectorAll('.source-cb');
+    for(var i = 0; i < cbs.length; i++){
+      var wrap = cbs[i].parentNode;
+      if(wrap && wrap.classList) wrap.classList.toggle('on', !!cbs[i].checked);
+    }
+    var ind = document.getElementById('src-industry');
+    var box = document.getElementById('industry-inputs');
+    if(box) box.hidden = !(ind && ind.checked);
+  }
+  function onSourceToggle(cb){
+    if(!getSelectedSources().length){
+      cb.checked = true;
+      toast('소재 소스는 최소 1개는 선택해야 해요');
+      return;
+    }
+    saveSources();
+    applySourceUi();
+    renderTopicCards();
+  }
+  function initSources(){
+    loadSources();
+    var cbs = document.querySelectorAll('.source-cb');
+    for(var i = 0; i < cbs.length; i++){
+      var key = cbs[i].getAttribute('data-source');
+      cbs[i].checked = state.sources.selected.indexOf(key) !== -1;
+    }
+    var ind = document.getElementById('my-industry');
+    var kw = document.getElementById('my-keyword');
+    if(ind) ind.value = state.sources.industry;
+    if(kw) kw.value = state.sources.keyword;
+    for(var j = 0; j < cbs.length; j++){
+      cbs[j].addEventListener('change', function(){ onSourceToggle(this); });
+    }
+    if(ind) ind.addEventListener('input', function(){ saveSources(); renderTopicCards(); });
+    if(kw) kw.addEventListener('input', function(){ saveSources(); renderTopicCards(); });
+    var listEl = document.getElementById('topic-list');
+    if(listEl){
+      listEl.addEventListener('click', function(ev){
+        var el = ev.target;
+        while(el && el !== listEl && !(el.classList && el.classList.contains('topic-card'))) el = el.parentNode;
+        if(!el || el === listEl) return;
+        var cards = listEl.querySelectorAll('.topic-card');
+        for(var k = 0; k < cards.length; k++) cards[k].classList.remove('selected');
+        el.classList.add('selected');
+        var picked = document.getElementById('picked-topic');
+        if(picked) picked.textContent = el.getAttribute('data-topic');
+      });
+    }
+    applySourceUi();
+    loadStrategies();
+    renderTopicCards();
   }
 
   /* ── v1.1 글 먼저: 블로그 장문 원고 + 인스타 카드뉴스 초안 (무료 템플릿 생성) ── */
@@ -1129,6 +1482,9 @@
       mode: getSelectedMode(),
       disclosureAuto: getDisclosureAuto(),
       outputType: ot,
+      sourceTypes: getSelectedSources(),
+      industry: getSourceIndustry(),
+      keyword: getSourceKeyword(),
       fromText: !!(opts && opts.fromText),
       consent: !!profile.consent,
       createdAt: new Date().toISOString(),
@@ -1186,6 +1542,9 @@
       mode: build.mode,
       disclosureAuto: build.disclosureAuto,
       outputType: build.outputType,
+      sourceTypes: build.sourceTypes,
+      industry: build.industry,
+      keyword: build.keyword,
       consent: true
     }).then(function(res){
       if(!state.build || state.build.localId !== build.localId) return;
@@ -1278,6 +1637,7 @@
         localId: makeId('loc'), requestId: '', studentId: profile.studentId, nickname: profile.nickname,
         topic: getSelectedTopic(), story: String(document.getElementById('my-story').value || '').trim(),
         platforms: getSelectedPlatforms(), mode: mode, disclosureAuto: disclosureAuto, outputType: state.outputType,
+        sourceTypes: getSelectedSources(), industry: getSourceIndustry(), keyword: getSourceKeyword(),
         fromText: false, consent: !!profile.consent,
         createdAt: new Date().toISOString(), status: 'local', synced: false,
         mp4Url: '', caption: '', logId: '', published: false, publishedLocal: false, logSynced: false, error: ''
@@ -1416,14 +1776,7 @@
     applyStepLabels(state.outputType);
 
     tabs.forEach(function(t){ t.addEventListener('click', function(){ go(t.dataset.t); }); });
-    var cards = document.querySelectorAll('.topic-card');
-    cards.forEach(function(c){
-      c.addEventListener('click', function(){
-        cards.forEach(function(x){ x.classList.remove('selected'); });
-        c.classList.add('selected');
-        document.getElementById('picked-topic').textContent = c.dataset.topic;
-      });
-    });
+    initSources();
 
     document.querySelectorAll('.mode-btn').forEach(function(btn){
       btn.addEventListener('click', function(){ setMode(btn.getAttribute('data-mode')); });
