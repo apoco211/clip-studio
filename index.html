@@ -4,7 +4,11 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#0f172a" />
-<title>클립 스튜디오 — 시안</title>
+<title>클립 스튜디오 — v1.0</title>
+<script>
+  /* ── 전원 공통 설정: 이 한 곳만 수정하면 전체 수강생 화면에 반영됩니다 ── */
+  window.CLIP_STUDIO_CONFIG = { endpoint: "", version: "v1.0" };
+</script>
 <style>
   @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
   :root{
@@ -115,12 +119,87 @@
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   .foot-note{text-align:center;font-size:12px;color:var(--muted);margin-top:16px}
+
+  /* ── v1.0 실동작 추가분 (기존 디자인 유지) ── */
+  .who-btn{
+    background:transparent;border:0;padding:4px 0;font-family:inherit;font-size:12px;color:#94a3b8;
+    cursor:pointer;max-width:54%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;
+  }
+  .who-btn:hover{color:#e2e8f0}
+  .text-input{
+    width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px 13px;
+    font-family:inherit;font-size:15px;color:var(--ink);background:#fff;
+  }
+  .text-input:focus{outline:none;border-color:var(--accent)}
+  .modal-backdrop{
+    position:fixed;inset:0;z-index:100;background:rgba(15,23,42,.62);
+    display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto;
+  }
+  .modal-backdrop[hidden]{display:none}
+  .modal-card{
+    width:100%;max-width:420px;background:#fff;border-radius:22px;padding:22px 20px 18px;
+    box-shadow:0 24px 60px rgba(15,23,42,.32);animation:fade .18s ease;
+  }
+  .modal-icon{font-size:26px;margin-bottom:6px}
+  .modal-card h2{font-size:19px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px}
+  .modal-sub{font-size:13px;color:var(--muted);margin-bottom:16px}
+  .modal-card .lbl{margin-top:0}
+  .consent-row{
+    display:flex;align-items:flex-start;gap:10px;margin:14px 0 4px;padding:12px;
+    background:#f8fafc;border:1px solid var(--line);border-radius:14px;cursor:pointer;
+  }
+  .consent-row input[type="checkbox"]{width:18px;height:18px;margin-top:2px;accent-color:var(--brand);flex:none}
+  .consent-row b{display:block;font-size:13.5px;line-height:1.35}
+  .consent-row small{display:block;font-size:12px;color:var(--muted);margin-top:3px;line-height:1.45}
+  .modal-err{font-size:12.5px;font-weight:700;color:#b91c1c;background:#fee2e2;border-radius:10px;padding:8px 10px;margin:8px 0 2px}
+  .modal-card .btn{margin-top:12px}
+  .modal-card .btn-ghost{margin-top:8px}
+  .modal-foot{font-size:11.5px;color:var(--muted);text-align:center;margin-top:12px}
+  .build-status{
+    font-size:12.5px;font-weight:700;line-height:1.45;color:#475569;background:#f1f5f9;
+    border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;white-space:pre-line;
+  }
+  .build-status[hidden]{display:none}
+  .build-status.ok{background:var(--brand-soft);border-color:#86efac;color:#14532d}
+  .build-status.warn{background:var(--warn-soft);border-color:#fcd34d;color:#92400e}
+  .build-status.err{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+  .phone-mock video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:2}
+  .phone-mock.has-video > :not(video){display:none}
+  .local-stats{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+  .local-stats b{color:var(--ink);font-weight:800}
+  .local-stats span{color:#94a3b8}
+  .btn:disabled{opacity:.88;cursor:default}
+  .foot-note .coach-link{color:var(--accent);font-weight:800;text-decoration:none;margin-left:6px;white-space:nowrap}
+  .foot-note .coach-link:hover{text-decoration:underline}
+
+  /* ── 모드 스위치: 마케팅 / 브랜드 커넥트·제휴 ── */
+  .mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .mode-btn{
+    border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:11px 12px;
+    text-align:left;font-family:inherit;color:var(--ink);cursor:pointer;transition:.15s;min-width:0;
+  }
+  .mode-btn:hover{border-color:#94a3b8}
+  .mode-btn b{display:block;font-size:13px;font-weight:800;line-height:1.3;margin-bottom:2px;letter-spacing:-.01em}
+  .mode-btn span{display:block;font-size:11px;color:var(--muted);line-height:1.4;font-weight:600}
+  .mode-btn.active{border-color:var(--accent);background:#f8fbff;box-shadow:0 2px 8px rgba(37,99,235,.10)}
+  .mode-btn.active b{color:var(--accent)}
+  .affiliate-box{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px}
+  .affiliate-box[hidden]{display:none}
+  .check-row{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+  .check-row input[type="checkbox"]{width:18px;height:18px;margin-top:2px;accent-color:var(--brand);flex:none}
+  .check-row b{display:block;font-size:13px;font-weight:800;line-height:1.35}
+  .check-row small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.45}
+  .affiliate-tips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .affiliate-tips span{
+    font-size:11px;font-weight:700;color:#475569;background:#fff;border:1px solid var(--line);
+    border-radius:999px;padding:3px 8px;
+  }
 </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">🎬 클립 스튜디오 <span class="badge">독립 PWA 시안</span></div>
-    <span style="font-size:12px;color:#94a3b8">수강생 전용 · 0원 구조</span>
+    <div class="brand">🎬 클립 스튜디오 <span class="badge" id="ver-badge">독립 PWA v1.0</span></div>
+    <button type="button" class="who-btn" id="who" title="닉네임·발행 현황 공유 설정 바꾸기">수강생 전용 · 0원 구조</button>
   </header>
 
   <main class="wrap">
@@ -168,8 +247,34 @@
       <div class="sec-title">내 가게 이야기 한 줄만 보태기</div>
       <div class="sec-sub">선택한 주제: <b id="picked-topic">단골 손님이 친구를 데려오는 진짜 이유</b></div>
 
+      <div class="mode-switch" id="mode-switch" role="tablist" aria-label="제작 모드 선택">
+        <button type="button" class="mode-btn active" data-mode="marketing" role="tab" aria-selected="true">
+          <b>마케팅 모드</b>
+          <span>블로그·인스타·유튜브·클립 · 브랜드 기둥 철학</span>
+        </button>
+        <button type="button" class="mode-btn" data-mode="affiliate" role="tab" aria-selected="false">
+          <b>브랜드 커넥트·제휴 모드</b>
+          <span>쇼핑커넥트 태그 · 쿠팡·스레드 댓글 링크 분리 · 대가성 문구</span>
+        </button>
+      </div>
+
+      <div class="affiliate-box" id="affiliate-box" hidden>
+        <label class="check-row" for="disclosure-auto">
+          <input type="checkbox" id="disclosure-auto" checked />
+          <span>
+            <b>공정위 대가성 문구 자동 삽입 체크</b>
+            <small>제휴 링크가 들어간 글·영상에 “이 게시물은 제휴 활동으로 일정액의 수수료를 받을 수 있습니다” 같은 대가성 문구를 자동으로 넣습니다.</small>
+          </span>
+        </label>
+        <div class="affiliate-tips">
+          <span>🛍️ 쇼핑커넥트 태그</span>
+          <span>🔗 쿠팡 링크</span>
+          <span>💬 스레드 댓글 링크 분리</span>
+        </div>
+      </div>
+
       <div class="card">
-        <div class="photo-box" id="photo-box" onclick="togglePhoto()">📷 눌러서 가게 사진 1장 첨부 (시안: 탭하면 샘플 첨부됨)</div>
+        <div class="photo-box" id="photo-box" onclick="togglePhoto()">📷 눌러서 가게 사진 1장 첨부 (탭하면 샘플 첨부됨)</div>
         <label class="lbl" for="my-story">손님에게 꼭 전하고 싶은 말 (30초 음성/한 줄)</label>
         <textarea id="my-story" placeholder="예: 우리 카페는 원두를 매주 화요일 직접 볶아서, 단골분이 꼭 친구 데리고 다시 오세요."></textarea>
         <div style="height:12px"></div>
@@ -182,6 +287,8 @@
     <section class="panel" id="t3">
       <div class="sec-title">자동 제작 진행 중</div>
       <div class="sec-sub">창을 닫아 두셔도 끝까지 만들어 놓고 완료 알림을 보내 드려요</div>
+
+      <div class="build-status" id="build-status" role="status" hidden></div>
 
       <div class="card">
         <div class="step-row done" id="s1"><div class="step-dot">✓</div><div class="step-text"><b>5단 대본 · 클립 문구 작성</b><span>메타 뮤즈 (무료) · 제목 30자 · 해시태그 5개 완료</span></div></div>
@@ -200,6 +307,7 @@
       <div class="card">
         <div class="result-grid">
           <div class="phone-mock">
+            <video id="clip-video" playsinline controls preload="metadata" hidden></video>
             <span class="tag">9:16 클립 미리보기</span>
             <div class="hook">리뷰 1,000개보다<br>진짜 추천 한 번이<br>무서운 이유</div>
             <div class="sub">소개한 나도, 친구도 함께 받는<br>양방향 혜택 · 샘플 프리뷰</div>
@@ -213,20 +321,20 @@
 
 #네이버클립 #소상공인마케팅 #단골손님 #가게이야기 #입소문</div>
             <button class="btn btn-primary" onclick="copyText()">📋 문구 한 번에 복사</button>
-            <button class="btn btn-ghost" onclick="toast('실제 앱에선 여기서 MP4 파일이 바로 저장돼요!')">⬇️ 완성 MP4 저장 (시안)</button>
+            <button class="btn btn-ghost" id="mp4-btn" onclick="openMp4()">⬇️ 완성 MP4 저장</button>
             <div style="margin:14px 0 10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#f8fafc;">
               <div style="font-size:12.5px;font-weight:800;margin-bottom:8px;">플랫폼별 발행 방식 (계정 정지 위험 0%)</div>
               <label style="display:flex;align-items:center;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid #e2e8f0;gap:8px;">
                 <span><b>유튜브 쇼츠</b> · <span style="color:var(--brand);font-weight:700">공식 API 자동</span></span>
-                <input type="checkbox" checked />
+                <input type="checkbox" class="pub-platform" data-platform="youtube_shorts" checked />
               </label>
               <label style="display:flex;align-items:center;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid #e2e8f0;gap:8px;">
                 <span><b>인스타 릴스</b> · <span style="color:var(--brand);font-weight:700">공식 API 자동</span> <span style="font-size:11.5px;color:var(--muted)">(비즈니스)</span></span>
-                <input type="checkbox" checked />
+                <input type="checkbox" class="pub-platform" data-platform="instagram_reels" checked />
               </label>
               <label style="display:flex;align-items:center;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid #e2e8f0;gap:8px;">
                 <span><b>틱톡</b> · <span style="color:var(--muted);font-weight:700">공식 API</span> <span style="font-size:11.5px;color:var(--muted)">(심사 후)</span></span>
-                <input type="checkbox" />
+                <input type="checkbox" class="pub-platform" data-platform="tiktok" />
               </label>
               <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;padding:6px 0 0;gap:8px;">
                 <span><b>네이버 클립</b> · <span style="color:var(--warn);font-weight:700">안전 수동 1탭</span></span>
@@ -234,62 +342,740 @@
               </div>
             </div>
             <button class="btn btn-green" style="margin-top:4px" id="pub-btn" onclick="markPub()">🚀 선택 플랫폼 발행 + 클립 체크</button>
+            <div class="local-stats" id="local-stats">오늘 발행 <b>0</b>건 · 누적 <b>0</b>건 <span>(이 기기 기록)</span></div>
           </div>
         </div>
       </div>
     </section>
 
-    <div class="foot-note">클립 스튜디오 클릭 시안 (실제 API/PC 연결 전 화면 확인용) · 개인 업무보드와 완전 분리</div>
+    <div class="foot-note">클립 스튜디오 v1.0 · 개인 업무보드와 완전 분리 · <a class="coach-link" href="admin.html">코칭 보드 →</a></div>
   </main>
+
+  <!-- 최초 1회 수강생 정보 · 발행 현황 코칭 보드 공유 동의(옵트인) -->
+  <div class="modal-backdrop" id="profile-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="profile-title">
+      <div class="modal-icon">🎬</div>
+      <h2 id="profile-title">수강생 정보를 알려 주세요</h2>
+      <p class="modal-sub">처음 한 번만 입력하면 다음부터 기억해요.</p>
+      <label class="lbl" for="nickname-input">수강생 닉네임</label>
+      <input class="text-input" id="nickname-input" type="text" maxlength="20" placeholder="예: 꽃집사장님" autocomplete="nickname" />
+      <label class="consent-row" for="consent-input">
+        <input type="checkbox" id="consent-input" />
+        <span>
+          <b>발행 현황 코칭 보드 공유에 동의합니다</b>
+          <small>제작 요청(주제·대본·모드)과 발행 현황(닉네임·횟수·마지막 발행일)이 시트에 저장되고, 대표님·박팀장님이 코칭 보드에서 볼 수 있어요. 체크하지 않으면 이 기기에만 기록되고 서버로는 전송되지 않아요. 동의는 나중에 바꿀 수 있어요.</small>
+        </span>
+      </label>
+      <p class="modal-err" id="profile-error" hidden></p>
+      <button class="btn btn-primary" id="profile-save" type="button">시작하기</button>
+      <button class="btn btn-ghost" id="profile-cancel" type="button" hidden>닫기</button>
+      <p class="modal-foot">실명·전화번호·민감정보는 적지 마세요. 입력값은 이 기기에 저장됩니다.</p>
+    </div>
+  </div>
 
   <div class="toast" id="toast">복사됐어요!</div>
 
 <script>
-  const tabs = document.querySelectorAll('.tab');
-  const panels = document.querySelectorAll('.panel');
-  function go(id){
-    tabs.forEach(t=>t.classList.toggle('active', t.dataset.t===id));
-    panels.forEach(p=>p.classList.toggle('active', p.id===id));
-    window.scrollTo({top:0,behavior:'smooth'});
+  /* ── v1.0 실동작 로직: 닉네임·옵트인 프로필 / 제작 큐 enqueue / 발행 로그 log_publish ── */
+  var CFG = window.CLIP_STUDIO_CONFIG || {};
+  var PROFILE_KEY = 'clip_studio_profile_v1';
+  var BUILD_KEY = 'clip_studio_build_v1';
+  var REQUESTS_KEY = 'clip_studio_requests_v1';
+  var LOGS_KEY = 'clip_studio_logs_v1';
+  var UI_KEY = 'clip_studio_ui_v1';
+  var MODE_LABELS = { marketing: '마케팅 모드', affiliate: '브랜드 커넥트·제휴 모드' };
+  var DEFAULT_COPY_TEXT = '';
+  var state = { profile: null, build: null, pollTimer: null, pollTries: 0, profileMode: 'first', mode: 'marketing' };
+
+  var tabs = document.querySelectorAll('.tab');
+  var panels = document.querySelectorAll('.panel');
+
+  function configVersion(){ return String(CFG.version || 'v1.0'); }
+  function getEndpoint(){ return String(CFG.endpoint || '').trim(); }
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+
+  function loadJSON(key, fallback){
+    try {
+      var raw = localStorage.getItem(key);
+      if(!raw) return fallback;
+      var val = JSON.parse(raw);
+      return val === null ? fallback : val;
+    } catch(e){ return fallback; }
   }
-  tabs.forEach(t=>t.addEventListener('click',()=>go(t.dataset.t)));
-  document.querySelectorAll('.topic-card').forEach(c=>{
-    c.addEventListener('click',()=>{
-      document.querySelectorAll('.topic-card').forEach(x=>x.classList.remove('selected'));
-      c.classList.add('selected');
-      document.getElementById('picked-topic').textContent = c.dataset.topic;
+  function saveJSON(key, value){
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch(e){ return false; }
+  }
+  function kstDateKey(date){
+    var t = date instanceof Date ? date : new Date(date || Date.now());
+    var k = new Date(t.getTime() + 9 * 3600 * 1000);
+    return k.getUTCFullYear() + '-' + pad2(k.getUTCMonth() + 1) + '-' + pad2(k.getUTCDate());
+  }
+  function makeId(prefix){
+    var r = '';
+    try {
+      if(window.crypto && window.crypto.randomUUID){
+        r = window.crypto.randomUUID().replace(/-/g, '').slice(0, 12);
+      } else if(window.crypto && window.crypto.getRandomValues){
+        var a = new Uint8Array(6);
+        window.crypto.getRandomValues(a);
+        for(var i = 0; i < a.length; i++){ r += ('0' + a[i].toString(16)).slice(-2); }
+      }
+    } catch(e){}
+    if(!r) r = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+    return prefix + '_' + r;
+  }
+
+  function buildUrl(endpoint, params){
+    var qs = Object.keys(params || {}).filter(function(k){
+      return params[k] !== undefined && params[k] !== null;
+    }).map(function(k){
+      return encodeURIComponent(k) + '=' + encodeURIComponent(String(params[k]));
+    }).join('&');
+    if(!qs) return endpoint;
+    return endpoint + (endpoint.indexOf('?') >= 0 ? '&' : '?') + qs;
+  }
+
+  function apiPost(payload){
+    var endpoint = getEndpoint();
+    if(!endpoint) return Promise.reject({ code: 'no_endpoint', message: '서버가 아직 연결되지 않았어요.' });
+    return new Promise(function(resolve, reject){
+      var controller = null, timer = null;
+      var opts = {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        redirect: 'follow',
+        cache: 'no-store'
+      };
+      if(window.AbortController){
+        controller = new AbortController();
+        opts.signal = controller.signal;
+        timer = setTimeout(function(){ try { controller.abort(); } catch(e){} }, 15000);
+      }
+      function done(){ if(timer) clearTimeout(timer); }
+      fetch(endpoint, opts).then(function(res){
+        if(!res.ok) throw { code: 'http_' + res.status, message: '서버 응답 오류 (' + res.status + ')' };
+        return res.text();
+      }).then(function(txt){
+        done();
+        var data;
+        try { data = JSON.parse(txt); } catch(e){ throw { code: 'bad_response', message: '서버 응답을 해석하지 못했어요.' }; }
+        if(!data || data.ok !== true){
+          throw { code: (data && data.code) || 'api_error', message: (data && data.message) || '요청을 처리하지 못했어요.' };
+        }
+        resolve(data);
+      }).catch(function(err){
+        done();
+        if(err && err.code) reject(err);
+        else if(err && err.name === 'AbortError') reject({ code: 'timeout', message: '서버 응답 시간이 초과됐어요.' });
+        else reject({ code: 'network', message: '서버에 연결하지 못했어요.' });
+      });
     });
-  });
-  function togglePhoto(){
-    const el=document.getElementById('photo-box');
-    const has=el.classList.toggle('has');
-    el.textContent = has ? '✓ 샘플 가게 사진 1장 첨부됨 (다시 누르면 해제)' : '📷 눌러서 가게 사진 1장 첨부 (시안: 탭하면 샘플 첨부됨)';
   }
-  function toast(msg){
-    const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
-    setTimeout(()=>t.classList.remove('show'),1800);
+
+  var jsonpSeq = 0;
+  function jsonpGet(params){
+    return new Promise(function(resolve, reject){
+      var endpoint = getEndpoint();
+      if(!endpoint){ reject({ code: 'no_endpoint', message: '서버가 아직 연결되지 않았어요.' }); return; }
+      var cb = '__clipStudioJsonp_' + (++jsonpSeq) + '_' + Date.now();
+      var merged = {};
+      Object.keys(params || {}).forEach(function(k){ merged[k] = params[k]; });
+      merged.callback = cb;
+      merged._ = String(Date.now());
+      var script = document.createElement('script');
+      var finished = false;
+      var timer = setTimeout(function(){ finish(); reject({ code: 'timeout', message: '서버 응답 시간이 초과됐어요.' }); }, 12000);
+      function finish(){
+        if(timer) clearTimeout(timer);
+        try { delete window[cb]; } catch(e){ window[cb] = undefined; }
+        if(script.parentNode) script.parentNode.removeChild(script);
+      }
+      window[cb] = function(data){
+        if(finished) return; finished = true; finish();
+        if(data && data.ok) resolve(data);
+        else reject({ code: (data && data.code) || 'api_error', message: (data && data.message) || '요청을 처리하지 못했어요.' });
+      };
+      script.onerror = function(){
+        if(finished) return; finished = true; finish();
+        reject({ code: 'network', message: '서버에 연결하지 못했어요.' });
+      };
+      script.src = buildUrl(endpoint, merged);
+      document.head.appendChild(script);
+    });
   }
+
+  /* ── 프로필(닉네임 · 공유 동의) ── */
+  function loadProfile(){
+    var p = loadJSON(PROFILE_KEY, null);
+    if(p && typeof p === 'object' && String(p.nickname || '').trim()) return p;
+    return null;
+  }
+  function updateWho(){
+    var el = document.getElementById('who');
+    if(!el) return;
+    if(state.profile && state.profile.nickname){
+      el.textContent = state.profile.nickname + (state.profile.consent ? ' · 공유 중' : ' · 기기 저장') + ' ⚙';
+      el.title = '닉네임·발행 현황 공유 설정 바꾸기';
+    } else {
+      el.textContent = '수강생 전용 · 0원 구조';
+      el.title = '수강생 닉네임·공유 동의 설정';
+    }
+  }
+  function showProfileError(msg){
+    var el = document.getElementById('profile-error');
+    el.textContent = msg;
+    el.hidden = false;
+  }
+  function openProfileModal(mode){
+    state.profileMode = mode || (state.profile ? 'edit' : 'first');
+    var p = state.profile || {};
+    document.getElementById('nickname-input').value = p.nickname || '';
+    document.getElementById('consent-input').checked = !!p.consent;
+    document.getElementById('profile-title').textContent = state.profileMode === 'first' ? '수강생 정보를 알려 주세요' : '내 정보 · 공유 설정';
+    document.getElementById('profile-save').textContent = state.profileMode === 'first' ? '시작하기' : '저장';
+    document.getElementById('profile-cancel').hidden = state.profileMode === 'first';
+    document.getElementById('profile-error').hidden = true;
+    document.getElementById('profile-modal').hidden = false;
+    setTimeout(function(){ try { document.getElementById('nickname-input').focus(); } catch(e){} }, 30);
+  }
+  function closeProfileModal(){
+    if(state.profileMode === 'first' && !state.profile) return;
+    document.getElementById('profile-modal').hidden = true;
+    updateWho();
+  }
+  function submitProfile(){
+    var nickname = String(document.getElementById('nickname-input').value || '').trim().replace(/\s+/g, ' ');
+    var consent = !!document.getElementById('consent-input').checked;
+    if(!nickname){ showProfileError('닉네임을 입력해 주세요.'); return; }
+    if(nickname.length > 20) nickname = nickname.slice(0, 20);
+    var prev = state.profile || {};
+    var p = {
+      studentId: prev.studentId || makeId('stu'),
+      nickname: nickname,
+      consent: consent,
+      updatedAt: new Date().toISOString()
+    };
+    state.profile = p;
+    saveJSON(PROFILE_KEY, p);
+    document.getElementById('profile-modal').hidden = true;
+    if(!consent && state.pollTimer){ clearTimeout(state.pollTimer); state.pollTimer = null; }
+    updateWho();
+    toast(consent ? '저장됐어요! 발행 현황이 코칭 보드와 공유돼요.' : '저장됐어요. 동의 전까지는 이 기기에만 기록돼요.');
+  }
+
+  /* ── 제작 모드(마케팅 / 브랜드 커넥트·제휴) ── */
+  function getSelectedMode(){
+    return state.mode === 'affiliate' ? 'affiliate' : 'marketing';
+  }
+  function getDisclosureAuto(){
+    if(getSelectedMode() !== 'affiliate') return false;
+    var el = document.getElementById('disclosure-auto');
+    return !!(el && el.checked);
+  }
+  function saveUiPrefs(){
+    var el = document.getElementById('disclosure-auto');
+    saveJSON(UI_KEY, { mode: getSelectedMode(), disclosureAuto: el ? !!el.checked : true });
+  }
+  function applyModeUi(){
+    var mode = getSelectedMode();
+    var btns = document.querySelectorAll('.mode-btn');
+    for(var i = 0; i < btns.length; i++){
+      var on = btns[i].getAttribute('data-mode') === mode;
+      btns[i].classList.toggle('active', on);
+      btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    var box = document.getElementById('affiliate-box');
+    if(box) box.hidden = mode !== 'affiliate';
+  }
+  function setMode(mode){
+    state.mode = mode === 'affiliate' ? 'affiliate' : 'marketing';
+    saveUiPrefs();
+    applyModeUi();
+  }
+
+  /* ── 주제 · 플랫폼 선택 ── */
+  function getSelectedTopic(){
+    var el = document.querySelector('.topic-card.selected');
+    return el ? String(el.getAttribute('data-topic') || '') : '';
+  }
+  function getSelectedPlatforms(){
+    var out = [];
+    var boxes = document.querySelectorAll('.pub-platform');
+    for(var i = 0; i < boxes.length; i++){
+      if(boxes[i].checked){
+        var key = boxes[i].getAttribute('data-platform');
+        if(key && out.indexOf(key) === -1) out.push(key);
+      }
+    }
+    if(out.indexOf('naver_clip') === -1) out.push('naver_clip');
+    return out;
+  }
+
+  /* ── 제작 진행 표시 ── */
+  function setStep(id, cls, dotText){
+    var row = document.getElementById(id);
+    if(!row) return;
+    row.className = 'step-row' + (cls ? ' ' + cls : '');
+    var dot = row.querySelector('.step-dot');
+    if(dot) dot.textContent = dotText;
+  }
+  function renderSteps(status){
+    if(status === 'done' || status === 'published'){
+      setStep('s1','done','✓'); setStep('s2','done','✓'); setStep('s3','done','✓'); setStep('s4','done','✓');
+    } else if(status === 'processing'){
+      setStep('s1','done','✓'); setStep('s2','done','✓'); setStep('s3','run','3'); setStep('s4','','4');
+    } else if(status === 'queued'){
+      setStep('s1','run','1'); setStep('s2','','2'); setStep('s3','','3'); setStep('s4','','4');
+    } else if(status === 'demo'){
+      setStep('s1','done','✓'); setStep('s2','done','✓'); setStep('s3','run','3'); setStep('s4','','4');
+    } else if(status === 'error'){
+      setStep('s1','done','✓'); setStep('s2','done','✓'); setStep('s3','done','✓'); setStep('s4','run','!');
+    } else {
+      setStep('s1','','1'); setStep('s2','','2'); setStep('s3','','3'); setStep('s4','','4');
+    }
+  }
+  function showBuildStatus(text, tone){
+    var el = document.getElementById('build-status');
+    if(!el) return;
+    if(!text){ el.hidden = true; el.textContent = ''; el.className = 'build-status'; return; }
+    el.hidden = false;
+    el.className = 'build-status' + (tone ? ' ' + tone : '');
+    el.textContent = text;
+  }
+
+  function saveBuildHistory(build){
+    var list = loadJSON(REQUESTS_KEY, []);
+    if(!Array.isArray(list)) list = [];
+    var idx = -1;
+    for(var i = 0; i < list.length; i++){
+      if(list[i] && list[i].localId === build.localId){ idx = i; break; }
+    }
+    if(idx >= 0) list[idx] = build; else list.push(build);
+    if(list.length > 30) list = list.slice(-30);
+    saveJSON(REQUESTS_KEY, list);
+  }
+
+  function resetPublishPanel(){
+    var copy = document.getElementById('copy-text');
+    if(copy) copy.textContent = DEFAULT_COPY_TEXT;
+    var mock = document.querySelector('.phone-mock');
+    if(mock) mock.classList.remove('has-video');
+    var video = document.getElementById('clip-video');
+    if(video){
+      video.pause && video.pause();
+      video.hidden = true;
+      if(video.getAttribute('src')){ video.removeAttribute('src'); if(video.load) video.load(); }
+    }
+    var mp4 = document.getElementById('mp4-btn');
+    if(mp4) mp4.textContent = '⬇️ 완성 MP4 저장';
+    var btn = document.getElementById('pub-btn');
+    if(btn){ btn.disabled = false; btn.textContent = '🚀 선택 플랫폼 발행 + 클립 체크'; btn.style.background = ''; }
+  }
+
+  function applyPreview(build){
+    if(!build) return;
+    if(build.caption){ document.getElementById('copy-text').textContent = build.caption; }
+    var video = document.getElementById('clip-video');
+    var mock = document.querySelector('.phone-mock');
+    if(build.mp4Url){
+      if(video.getAttribute('src') !== build.mp4Url) video.src = build.mp4Url;
+      video.hidden = false;
+      mock.classList.add('has-video');
+    } else {
+      video.hidden = true;
+      mock.classList.remove('has-video');
+    }
+    var mp4 = document.getElementById('mp4-btn');
+    mp4.textContent = build.mp4Url ? '⬇️ 완성 MP4 열기' : '⬇️ 완성 MP4 저장';
+  }
+
+  function applyStatusToBuild(req){
+    var b = state.build;
+    if(!b || !req) return;
+    b.status = req.status || b.status;
+    if(req.mp4Url) b.mp4Url = req.mp4Url;
+    if(req.caption) b.caption = req.caption;
+    if(req.workerNote) b.workerNote = req.workerNote;
+    b.synced = true;
+    b.error = '';
+    saveJSON(BUILD_KEY, b);
+    saveBuildHistory(b);
+    renderSteps(b.status);
+    if(b.status === 'done' || b.status === 'published'){
+      showBuildStatus('완성됐어요! ④ 완성 클립에서 영상과 문구를 확인하세요.' + (b.mp4Url ? ' (MP4 준비 완료)' : ''), 'ok');
+      applyPreview(b);
+      toast('클립 제작 완료! ④ 완성 클립을 확인해 보세요');
+    } else if(b.status === 'processing'){
+      showBuildStatus('PC가 영상과 음성을 합성하고 있어요… (요청번호 ' + (b.requestId || '-') + ')', 'ok');
+    } else if(b.status === 'error'){
+      showBuildStatus('제작 중 문제가 생겼어요' + (b.workerNote ? ': ' + b.workerNote : '') + ' · ② 내 이야기에서 다시 요청해 주세요.', 'err');
+    } else {
+      showBuildStatus('제작 대기열에서 기다리는 중이에요 · 요청번호 ' + (b.requestId || '-'), 'ok');
+    }
+  }
+
+  function pollStatus(build){
+    if(state.pollTimer){ clearTimeout(state.pollTimer); state.pollTimer = null; }
+    if(!build || !build.requestId || !getEndpoint()) return;
+    if(!state.profile || !state.profile.consent) return;
+    state.pollTries = 0;
+    function stop(){ if(state.pollTimer){ clearTimeout(state.pollTimer); state.pollTimer = null; } }
+    function tick(){
+      if(!state.build || state.build.localId !== build.localId){ stop(); return; }
+      jsonpGet({ action: 'status', requestId: build.requestId }).then(function(res){
+        if(!state.build || state.build.localId !== build.localId){ stop(); return; }
+        var req = res.data && res.data.request;
+        if(req){
+          applyStatusToBuild(req);
+          if(req.status === 'done' || req.status === 'error' || req.status === 'published'){ stop(); return; }
+        }
+        state.pollTries++;
+        if(state.pollTries < 100) state.pollTimer = setTimeout(tick, 6000);
+      }).catch(function(){
+        if(!state.build || state.build.localId !== build.localId){ stop(); return; }
+        state.pollTries++;
+        if(state.pollTries < 8) state.pollTimer = setTimeout(tick, 8000);
+      });
+    }
+    tick();
+  }
+
   function startBuild(){
+    if(!state.profile){ openProfileModal('first'); return; }
+    var storyEl = document.getElementById('my-story');
+    var story = String(storyEl.value || '').trim();
+    if(!story){
+      toast('손님에게 전할 한 줄을 먼저 적어 주세요');
+      storyEl.focus();
+      return;
+    }
+    if(state.pollTimer){ clearTimeout(state.pollTimer); state.pollTimer = null; }
+    var profile = state.profile;
+    var build = {
+      localId: makeId('loc'),
+      requestId: '',
+      studentId: profile.studentId,
+      nickname: profile.nickname,
+      topic: getSelectedTopic(),
+      story: story,
+      platforms: getSelectedPlatforms(),
+      mode: getSelectedMode(),
+      disclosureAuto: getDisclosureAuto(),
+      consent: !!profile.consent,
+      createdAt: new Date().toISOString(),
+      status: 'local',
+      synced: false,
+      mp4Url: '',
+      caption: '',
+      logId: '',
+      published: false,
+      publishedLocal: false,
+      logSynced: false,
+      error: ''
+    };
+    state.build = build;
+    saveBuildHistory(build);
+    saveJSON(BUILD_KEY, build);
+    resetPublishPanel();
     go('t3');
-    setTimeout(()=>{
-      document.getElementById('s3').className='step-row done';
-      document.getElementById('s3').querySelector('.step-dot').textContent='✓';
-      document.getElementById('s4').className='step-row done';
-      document.getElementById('s4').querySelector('.step-dot').textContent='✓';
-      toast('검수 완료! ④ 완성 클립을 확인해 보세요');
-    },900);
+
+    if(!getEndpoint()){
+      renderSteps('demo');
+      showBuildStatus('데모 모드 — 서버가 연결되지 않아 이 기기에만 저장됐어요. (endpoint 연결 후 실제 제작 대기열로 전송돼요)', 'warn');
+      setTimeout(function(){
+        if(!state.build || state.build.localId !== build.localId) return;
+        build.status = 'demo';
+        saveJSON(BUILD_KEY, build); saveBuildHistory(build);
+        renderSteps('done');
+        toast('데모 미리보기 완료! ④ 완성 클립을 확인해 보세요');
+      }, 900);
+      return;
+    }
+
+    if(!profile.consent){
+      renderSteps('demo');
+      showBuildStatus('공유 미동의 — 서버로 보내지 않고 이 기기에만 저장했어요.', 'warn');
+      setTimeout(function(){
+        if(!state.build || state.build.localId !== build.localId) return;
+        build.status = 'demo';
+        saveJSON(BUILD_KEY, build); saveBuildHistory(build);
+        renderSteps('done');
+        toast('데모 미리보기 완료! ④ 완성 클립을 확인해 보세요');
+      }, 900);
+      return;
+    }
+
+    renderSteps('queued');
+    showBuildStatus('제작 요청을 보내는 중…', '');
+    apiPost({
+      action: 'enqueue',
+      studentId: build.studentId,
+      nickname: build.nickname,
+      topic: build.topic,
+      story: build.story,
+      platforms: build.platforms,
+      mode: build.mode,
+      disclosureAuto: build.disclosureAuto,
+      consent: true
+    }).then(function(res){
+      if(!state.build || state.build.localId !== build.localId) return;
+      var d = res.data || {};
+      build.requestId = d.requestId || '';
+      build.status = d.status || 'queued';
+      build.synced = true;
+      build.error = '';
+      saveJSON(BUILD_KEY, build); saveBuildHistory(build);
+      renderSteps(build.status);
+      showBuildStatus('제작 대기열에 접수됐어요 · 요청번호 ' + (build.requestId || '-') + ' (완료되면 이 화면에 자동 표시돼요)', 'ok');
+      toast('제작 요청 접수 완료!');
+      pollStatus(build);
+    }).catch(function(err){
+      if(!state.build || state.build.localId !== build.localId) return;
+      build.synced = false;
+      build.status = 'local';
+      build.error = (err && err.message) || '전송 실패';
+      saveJSON(BUILD_KEY, build); saveBuildHistory(build);
+      renderSteps('error');
+      showBuildStatus('서버로 보내지 못해 이 기기에만 저장했어요. (' + build.error + ') ② 내 이야기에서 다시 시도할 수 있어요.', 'err');
+      toast('서버 연결 실패 — 이 기기에만 저장했어요');
+    });
   }
-  function copyText(){
-    const txt=document.getElementById('copy-text').textContent;
-    if(navigator.clipboard) navigator.clipboard.writeText(txt).catch(()=>{});
-    toast('클립보드에 문구 복사 완료!');
+
+  /* ── 발행 로그(로컬 누적 + 서버 전송) ── */
+  function loadLogs(){
+    var logs = loadJSON(LOGS_KEY, []);
+    return Array.isArray(logs) ? logs : [];
+  }
+  function addLocalLog(entry){
+    var logs = loadLogs();
+    var idx = -1;
+    for(var i = 0; i < logs.length; i++){
+      if(logs[i] && logs[i].logId === entry.logId){ idx = i; break; }
+    }
+    if(idx >= 0) logs[idx] = entry; else logs.push(entry);
+    if(logs.length > 300) logs = logs.slice(-300);
+    saveJSON(LOGS_KEY, logs);
+  }
+  function renderLocalStats(){
+    var logs = loadLogs();
+    var today = kstDateKey(new Date());
+    var todayCount = 0;
+    for(var i = 0; i < logs.length; i++){
+      if(logs[i] && logs[i].date === today) todayCount++;
+    }
+    var el = document.getElementById('local-stats');
+    if(!el) return;
+    el.innerHTML = '오늘 발행 <b>' + todayCount + '</b>건 · 누적 <b>' + logs.length + '</b>건 <span>(이 기기 기록)</span>';
+  }
+  function renderPublishButton(){
+    var b = state.build;
+    var btn = document.getElementById('pub-btn');
+    if(!b || !btn) return;
+    if(b.published){
+      btn.disabled = true;
+      btn.textContent = '🎉 오늘의 클립 발행 완료!';
+      btn.style.background = '#0f766e';
+    } else if(b.publishedLocal && !b.logSynced){
+      btn.disabled = false;
+      btn.textContent = '🔄 발행 기록 다시 보내기';
+      btn.style.background = '#d97706';
+    } else {
+      btn.disabled = false;
+      btn.textContent = '🚀 선택 플랫폼 발행 + 클립 체크';
+      btn.style.background = '';
+    }
   }
   function markPub(){
-    const b=document.getElementById('pub-btn');
-    b.textContent='🎉 오늘의 클립 발행 완료!';
-    b.style.background='#0f766e';
-    toast('오늘 발행 기록 저장! (시안)');
+    if(!state.profile){ openProfileModal('first'); return; }
+    var profile = state.profile;
+    var b = state.build;
+    var mode = getSelectedMode();
+    var disclosureAuto = getDisclosureAuto();
+    if(!b){
+      b = {
+        localId: makeId('loc'), requestId: '', studentId: profile.studentId, nickname: profile.nickname,
+        topic: getSelectedTopic(), story: String(document.getElementById('my-story').value || '').trim(),
+        platforms: getSelectedPlatforms(), mode: mode, disclosureAuto: disclosureAuto, consent: !!profile.consent,
+        createdAt: new Date().toISOString(), status: 'local', synced: false,
+        mp4Url: '', caption: '', logId: '', published: false, publishedLocal: false, logSynced: false, error: ''
+      };
+      state.build = b;
+      saveJSON(BUILD_KEY, b); saveBuildHistory(b);
+    }
+    if(b.published){ toast('이미 오늘의 클립 발행 기록이 저장됐어요'); return; }
+
+    var platforms = getSelectedPlatforms();
+    b.platforms = platforms;
+    b.nickname = profile.nickname;
+    b.mode = mode;
+    b.disclosureAuto = disclosureAuto;
+    if(!b.logId) b.logId = makeId('log');
+    var now = new Date();
+    var dateKey = kstDateKey(now);
+    var entry = {
+      logId: b.logId,
+      date: dateKey,
+      timestamp: now.toISOString(),
+      topic: b.topic,
+      platforms: platforms,
+      mode: mode,
+      disclosureAuto: disclosureAuto,
+      requestId: b.requestId || '',
+      nickname: profile.nickname,
+      studentId: profile.studentId
+    };
+    addLocalLog(entry);
+    renderLocalStats();
+
+    var btn = document.getElementById('pub-btn');
+    var consent = !!profile.consent;
+    if(!getEndpoint() || !consent){
+      b.published = true;
+      b.publishedLocal = true;
+      b.logSynced = false;
+      saveJSON(BUILD_KEY, b); saveBuildHistory(b);
+      renderPublishButton();
+      toast(!getEndpoint() ? '데모 모드 — 오늘 발행 기록을 이 기기에 저장했어요' : '공유 미동의 — 이 기기에만 발행 기록을 저장했어요');
+      return;
+    }
+
+    b.publishedLocal = true;
+    b.logSynced = false;
+    saveJSON(BUILD_KEY, b); saveBuildHistory(b);
+    btn.disabled = true;
+    btn.textContent = '발행 기록을 보내는 중…';
+    apiPost({
+      action: 'log_publish',
+      logId: b.logId,
+      studentId: profile.studentId,
+      nickname: profile.nickname,
+      topic: b.topic,
+      requestId: b.requestId || '',
+      platforms: platforms,
+      mode: mode,
+      disclosureAuto: disclosureAuto,
+      consent: true
+    }).then(function(res){
+      b.published = true;
+      b.logSynced = true;
+      b.logId = (res.data && res.data.logId) || b.logId;
+      saveJSON(BUILD_KEY, b); saveBuildHistory(b);
+      renderPublishButton();
+      renderLocalStats();
+      toast('오늘의 클립 발행 완료! 코칭 보드에 반영됐어요');
+    }).catch(function(){
+      b.published = false;
+      b.logSynced = false;
+      saveJSON(BUILD_KEY, b); saveBuildHistory(b);
+      btn.disabled = false;
+      btn.textContent = '🔄 발행 기록 다시 보내기';
+      btn.style.background = '#d97706';
+      toast('기기에 저장했어요. 서버 전송 실패 — 다시 눌러 주세요');
+    });
   }
+
+  /* ── 기존 화면 동작 ── */
+  function go(id){
+    tabs.forEach(function(t){ t.classList.toggle('active', t.dataset.t === id); });
+    panels.forEach(function(p){ p.classList.toggle('active', p.id === id); });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function togglePhoto(){
+    var el = document.getElementById('photo-box');
+    var has = el.classList.toggle('has');
+    el.textContent = has ? '✓ 샘플 가게 사진 1장 첨부됨 (다시 누르면 해제)' : '📷 눌러서 가게 사진 1장 첨부 (미리보기용 샘플)';
+  }
+  function toast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function(){ t.classList.remove('show'); }, 2200);
+  }
+  function copyText(){
+    var txt = document.getElementById('copy-text').textContent;
+    if(navigator.clipboard) navigator.clipboard.writeText(txt).catch(function(){});
+    toast('클립보드에 문구 복사 완료!');
+  }
+  function openMp4(){
+    if(state.build && state.build.mp4Url){
+      window.open(state.build.mp4Url, '_blank', 'noopener');
+      toast('완성 MP4를 새 창에서 열었어요');
+    } else {
+      toast('제작이 완료되면 여기서 MP4를 열 수 있어요. (서버 미연결 시 데모 미리보기)');
+    }
+  }
+
+  /* ── 초기화 ── */
+  function init(){
+    DEFAULT_COPY_TEXT = document.getElementById('copy-text').textContent;
+    var badge = document.getElementById('ver-badge');
+    if(badge) badge.textContent = '독립 PWA ' + configVersion();
+
+    tabs.forEach(function(t){ t.addEventListener('click', function(){ go(t.dataset.t); }); });
+    var cards = document.querySelectorAll('.topic-card');
+    cards.forEach(function(c){
+      c.addEventListener('click', function(){
+        cards.forEach(function(x){ x.classList.remove('selected'); });
+        c.classList.add('selected');
+        document.getElementById('picked-topic').textContent = c.dataset.topic;
+      });
+    });
+
+    document.querySelectorAll('.mode-btn').forEach(function(btn){
+      btn.addEventListener('click', function(){ setMode(btn.getAttribute('data-mode')); });
+    });
+    document.getElementById('disclosure-auto').addEventListener('change', saveUiPrefs);
+    var uiPrefs = loadJSON(UI_KEY, {});
+    state.mode = (uiPrefs && uiPrefs.mode === 'affiliate') ? 'affiliate' : 'marketing';
+    var disclosureEl = document.getElementById('disclosure-auto');
+    if(disclosureEl) disclosureEl.checked = (uiPrefs && typeof uiPrefs.disclosureAuto === 'boolean') ? uiPrefs.disclosureAuto : true;
+    applyModeUi();
+
+    document.getElementById('who').addEventListener('click', function(){
+      openProfileModal(state.profile ? 'edit' : 'first');
+    });
+    document.getElementById('profile-save').addEventListener('click', submitProfile);
+    document.getElementById('profile-cancel').addEventListener('click', closeProfileModal);
+    document.getElementById('nickname-input').addEventListener('keydown', function(ev){
+      if(ev.key === 'Enter'){ ev.preventDefault(); submitProfile(); }
+    });
+    document.getElementById('profile-modal').addEventListener('click', function(ev){
+      if(ev.target === this && state.profileMode !== 'first') closeProfileModal();
+    });
+    document.addEventListener('keydown', function(ev){
+      if(ev.key === 'Escape'){
+        var m = document.getElementById('profile-modal');
+        if(m && !m.hidden && state.profileMode !== 'first') closeProfileModal();
+      }
+    });
+
+    state.profile = loadProfile();
+    if(state.profile){ updateWho(); } else { openProfileModal('first'); }
+
+    var savedBuild = loadJSON(BUILD_KEY, null);
+    if(savedBuild && typeof savedBuild === 'object' && savedBuild.localId) state.build = savedBuild;
+
+    renderLocalStats();
+    var b = state.build;
+    if(b && b.status && b.status !== 'local' && b.status !== 'demo'){
+      renderSteps(b.status);
+      if(b.status === 'queued' || b.status === 'processing'){
+        if(state.profile && state.profile.consent && b.requestId && getEndpoint()){
+          showBuildStatus('이전 제작 요청의 진행 상황을 확인하고 있어요 · 요청번호 ' + b.requestId, '');
+          pollStatus(b);
+        }
+      } else if(b.status === 'done' || b.status === 'published'){
+        showBuildStatus('완성된 클립이 있어요! ④ 완성 클립에서 확인하세요.', 'ok');
+        applyPreview(b);
+      } else if(b.status === 'error'){
+        showBuildStatus('이전 제작 요청에 문제가 있었어요. ② 내 이야기에서 다시 요청해 주세요.', 'err');
+      }
+    }
+    if(b) renderPublishButton();
+  }
+
+  init();
 </script>
 </body>
 </html>
