@@ -4,10 +4,10 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#0f172a" />
-<title>콘텐츠 스튜디오 — v1.2</title>
+<title>콘텐츠 스튜디오 — v1.3</title>
 <script>
   /* ── 전원 공통 설정: 이 한 곳만 수정하면 전체 수강생 화면에 반영됩니다 ── */
-  window.CLIP_STUDIO_CONFIG = { endpoint: "", version: "v1.2" };
+  window.CLIP_STUDIO_CONFIG = { endpoint: "", version: "v1.3" };
 </script>
 <style>
   @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
@@ -297,11 +297,80 @@
     font-size:13px;color:var(--muted);background:#fff;border:1px dashed #cbd5e1;border-radius:14px;
     padding:16px;text-align:center;margin-bottom:12px;
   }
+
+  /* ── v1.3 핫이슈 ↔ 내 사진 브리징 · 내 목소리 10초 · AI 활용 표기 ── */
+  .media-actions{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 12px}
+  .mini-btn{
+    border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 11px;font-family:inherit;
+    font-size:12px;font-weight:800;color:var(--ink);cursor:pointer;min-width:0;line-height:1.35;
+  }
+  .mini-btn:hover{border-color:#94a3b8}
+  .mini-btn:active{transform:scale(.99)}
+  .mini-btn.accent{border-color:#fcd34d;background:var(--warn-soft);color:#92400e}
+  .file-input{
+    width:100%;font-family:inherit;font-size:12.5px;color:var(--ink);background:#f8fafc;
+    border:1.5px dashed #cbd5e1;border-radius:12px;padding:10px;min-width:0;margin-bottom:10px;
+  }
+  .media-info{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f8fafc;
+    border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:10px;min-width:0;
+  }
+  .media-info[hidden]{display:none}
+  .media-info .mi-text{min-width:0;overflow-wrap:anywhere;font-size:12.5px;font-weight:700;line-height:1.4}
+  .media-info .mi-text small{display:block;font-weight:600;color:var(--muted);font-size:11.5px}
+  .media-info .mini-btn{flex:none;white-space:nowrap}
+  .photo-box.ai{border-style:dashed;border-color:#f59e0b;background:var(--warn-soft);color:#92400e;font-weight:700}
+  .ai-image-note{
+    font-size:12px;color:#92400e;background:var(--warn-soft);border:1px solid #fcd34d;border-radius:12px;
+    padding:10px 12px;margin-bottom:12px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere;
+  }
+  .ai-image-note[hidden]{display:none}
+  .ai-image-note b{display:block;font-size:12.5px;margin-bottom:2px}
+  .bridge-tip{
+    font-size:12px;color:var(--muted);background:#fff;border:1px dashed #cbd5e1;border-radius:12px;
+    padding:10px 12px;margin-bottom:12px;line-height:1.45;overflow-wrap:anywhere;
+  }
+  .bridge-tip b{color:var(--ink)}
+  .bridge-box{background:var(--card);border:1.5px solid #bfdbfe;border-radius:var(--r);padding:14px;margin-bottom:14px}
+  .bridge-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+  .bridge-head b{font-size:14.5px;font-weight:800;letter-spacing:-.01em}
+  .bridge-topic-chip{
+    font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--accent-soft);
+    color:var(--accent);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+  }
+  .bridge-topic-chip.hot{background:#fee2e2;color:#b91c1c}
+  .bridge-sub{font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.45}
+  .bridge-row{display:flex;gap:8px;align-items:stretch}
+  .bridge-row .source-input{flex:1;min-width:0;font-size:13.5px;padding:10px 11px}
+  .bridge-row .mini-btn{flex:none;white-space:nowrap}
+  @media(max-width:359px){.bridge-row{flex-wrap:wrap}.bridge-row .mini-btn{width:100%}}
+  .bridge-preview{
+    margin-top:10px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:10px 12px;
+    font-size:12.5px;color:#334155;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;
+  }
+  .bridge-preview b{color:var(--accent)}
+  .bridge-preview em{font-style:normal;font-weight:700;color:var(--ink)}
+  .voice-fallback{
+    font-size:12px;color:#475569;background:#f1f5f9;border:1px solid var(--line);border-radius:12px;
+    padding:10px 12px;margin-top:2px;line-height:1.5;
+  }
+  .voice-fallback[hidden]{display:none}
+  .voice-fallback b{color:var(--ink)}
+  .voice-status{
+    font-size:12px;font-weight:700;color:#475569;background:#f1f5f9;border:1px solid var(--line);
+    border-radius:12px;padding:9px 12px;margin-bottom:12px;line-height:1.45;overflow-wrap:anywhere;
+  }
+  .voice-status.on{background:var(--brand-soft);border-color:#86efac;color:#14532d}
+  .ai-disclosure-row{background:var(--warn-soft);border:1px solid #fcd34d;border-radius:14px;padding:12px;margin:0 0 12px;cursor:pointer}
+  .ai-disclosure-row b{font-size:13.5px}
+  .ai-disclosure-context{font-size:11.5px;color:#92400e;font-weight:700;margin:-4px 0 10px;line-height:1.45;overflow-wrap:anywhere}
+  .ai-disclosure-context[hidden]{display:none}
+  .guard-off{opacity:.55}
 </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">🎨 콘텐츠 스튜디오 <span class="badge" id="ver-badge">독립 PWA v1.2</span></div>
+    <div class="brand">🎨 콘텐츠 스튜디오 <span class="badge" id="ver-badge">독립 PWA v1.3</span></div>
     <button type="button" class="who-btn" id="who" title="닉네임·발행 현황 공유 설정 바꾸기">수강생 전용 · 0원 구조</button>
   </header>
 
@@ -319,7 +388,7 @@
       <button class="tab" data-t="t4">④ 완성·발행</button>
     </nav>
 
-    <!-- ① 오늘의 소재 (v1.2: 소스 3종 다중 선택 · 중앙 strategies.json) -->
+    <!-- ① 오늘의 소재 (v1.2: 소스 3종 다중 선택 · 중앙 strategies.json / v1.3: 핫이슈 ↔ 내 사진 브리징 안내) -->
     <section class="panel active" id="t1">
       <div class="sec-title">오늘의 추천 소재</div>
       <div class="sec-sub">소스를 체크해 고르고, 마음에 드는 카드 하나만 탭하세요</div>
@@ -353,6 +422,8 @@
       <div class="source-meta" id="source-meta"></div>
 
       <div id="topic-list"></div>
+
+      <div class="bridge-tip" id="bridge-tip">🔥 핫이슈 ↔ 내 사진 브리징 · ② 내 이야기에서 선택한 소재를 내 사진·메모와 1줄로 이어 드려요.</div>
 
       <button class="btn btn-primary" onclick="go('t2')">이 소재로 진행하기 →</button>
     </section>
@@ -388,10 +459,49 @@
         </div>
       </div>
 
+      <!-- v1.3: 내 실제 사진(또는 10초 영상) 첨부 · 짧은 메모 · 사진 없음(AI 이미지 대체) -->
       <div class="card">
+        <label class="lbl" for="photo-file">내 실제 가게 사진 (또는 10초 영상) 1개 첨부</label>
+        <input type="file" id="photo-file" class="file-input" accept="image/*,video/*" />
+        <div class="media-info" id="photo-file-info" hidden>
+          <span class="mi-text" id="photo-file-name"></span>
+          <button type="button" class="mini-btn" id="photo-remove-btn" onclick="removePhoto()">제거</button>
+        </div>
         <div class="photo-box" id="photo-box" onclick="togglePhoto()">📷 눌러서 가게 사진 1장 첨부 (탭하면 샘플 첨부됨)</div>
+        <div class="media-actions">
+          <button type="button" class="mini-btn" id="photo-none-btn" onclick="toggleNoPhoto()">🚫 사진 없음 → AI 이미지 대체</button>
+        </div>
+        <div class="ai-image-note" id="ai-image-note" hidden>
+          <b>사진 없음 — AI 이미지로 대체합니다</b>
+          AI로 만든 가게 이미지로 빈 곳을 채워요. 네이버 AI 활용 표기 기준(2026-06-29 강화)에 맞춰 발행 전 ④ 완성·발행의 <b>‘AI 생성/보조 활용 표기 완료’</b> 체크를 꼭 해 주세요. (발행 글·영상 설명에도 AI 이미지 활용 표기를 넣어 주세요)
+        </div>
         <label class="lbl" for="my-story">손님에게 꼭 전하고 싶은 말 (30초 음성/한 줄)</label>
         <textarea id="my-story" placeholder="예: 우리 카페는 원두를 매주 화요일 직접 볶아서, 단골분이 꼭 친구 데리고 다시 오세요."></textarea>
+      </div>
+
+      <!-- v1.3: 핫이슈 ↔ 내 사진 브리징 1줄 (입력 · 자동 제안 · 데모 프리뷰) -->
+      <div class="bridge-box" id="bridge-box">
+        <div class="bridge-head">
+          <b>🔥 핫이슈 ↔ 내 사진 브리징 1줄</b>
+          <span class="bridge-topic-chip hot" id="bridge-topic-chip">소재 미선택</span>
+        </div>
+        <p class="bridge-sub">①에서 고른 소재와 내 사진(또는 10초 영상)·메모를 자연스럽게 이어 주는 한 줄을 직접 적거나 ✨ 자동 제안으로 채워 보세요.</p>
+        <div class="bridge-row">
+          <input class="source-input" id="bridge-line" type="text" maxlength="120" placeholder="예: 연말 마감으로 바쁜 지금, 매주 화요일 원두를 직접 볶는 마음은 그대로입니다." autocomplete="off" />
+          <button type="button" class="mini-btn accent" id="bridge-suggest-btn" onclick="suggestBridge(true)">✨ 자동 제안</button>
+        </div>
+        <div class="bridge-preview" id="bridge-preview" data-media="none"></div>
+      </div>
+
+      <!-- v1.3: 내 목소리 10초 업로드 (선택) — 미첨부 시 사무실 PC Edge TTS 자동 폴백 -->
+      <div class="card" id="voice-card">
+        <label class="lbl" for="voice-file">🎙 내 목소리 10초 업로드 (선택 · ③ 바로 영상에서 사용)</label>
+        <input type="file" id="voice-file" class="file-input" accept="audio/*" />
+        <div class="media-info" id="voice-file-info" hidden>
+          <span class="mi-text" id="voice-file-name"></span>
+          <button type="button" class="mini-btn" id="voice-remove-btn" onclick="removeVoice()">제거</button>
+        </div>
+        <div class="voice-fallback" id="voice-fallback">아직 내 목소리가 없어요 — <b>미첨부 시 사무실 PC Edge TTS 자동 폴백</b>으로 자연스러운 한국어 음성을 자동으로 입혀 드려요.</div>
       </div>
 
       <div class="branch-card" id="branch-card">
@@ -418,6 +528,7 @@
       <div class="sec-title" id="t3-title">자동 제작 진행 중</div>
       <div class="sec-sub">창을 닫아 두셔도 끝까지 만들어 놓고 완료 알림을 보내 드려요</div>
       <span class="step-branch" id="t3-branch">🎬 바로 영상 갈래</span>
+      <div class="voice-status" id="t3-voice-status">🎙 내 목소리: 미첨부 → 사무실 PC Edge TTS 자동 폴백</div>
 
       <div class="build-status" id="build-status" role="status" hidden></div>
 
@@ -443,12 +554,12 @@
         <div class="blog-title" id="blog-title"></div>
         <label class="lbl">블로그 본문 미리보기</label>
         <div class="copy-box blog-body" id="blog-body"></div>
-        <button class="btn btn-primary" onclick="copyBlog()">📋 블로그 원고 복사</button>
+        <button class="btn btn-primary" id="copy-blog-btn" onclick="copyBlog()">📋 블로그 원고 복사</button>
 
         <div class="cardnews-wrap">
           <div class="cardnews-head"><b>인스타 카드뉴스 초안</b><span>표지 + 핵심 카드 · 저장 유도</span></div>
           <div class="cardnews-grid" id="card-news"></div>
-          <button class="btn btn-ghost" style="margin-top:0" onclick="copyCards()">📋 카드뉴스 문구 복사</button>
+          <button class="btn btn-ghost" id="copy-cards-btn" style="margin-top:0" onclick="copyCards()">📋 카드뉴스 문구 복사</button>
         </div>
 
         <button class="btn btn-green" id="make-video-btn" onclick="makeVideoFromText()">🎬 이 글로 영상도 만들기 →</button>
@@ -476,7 +587,7 @@
 소개한 분도, 소개받은 친구도 함께 기분 좋은 혜택을 받아 가세요.
 
 #네이버클립 #소상공인마케팅 #단골손님 #가게이야기 #입소문</div>
-            <button class="btn btn-primary" onclick="copyText()">📋 문구 한 번에 복사</button>
+            <button class="btn btn-primary" id="copy-text-btn" onclick="copyText()">📋 문구 한 번에 복사</button>
             <button class="btn btn-ghost" id="mp4-btn" onclick="openMp4()">⬇️ 완성 MP4 저장</button>
           </div>
         </div>
@@ -507,12 +618,21 @@
             <input type="checkbox" class="pub-platform" data-platform="naver_clip" />
           </label>
         </div>
+        <!-- v1.3: 네이버 AI 활용 표기 확인 체크박스 (2026-06-29 강화 기준 대응 · 발행/복사 완료 전 확인 필수) -->
+        <label class="check-row ai-disclosure-row" for="ai-disclosure-check">
+          <input type="checkbox" id="ai-disclosure-check" />
+          <span>
+            <b>AI 생성/보조 활용 표기 완료</b>
+            <small>네이버 AI 활용 표기 기준(2026-06-29 강화) 대응 · <b>발행·복사 완료 전 확인 필수</b>. AI 이미지 대체·AI 음성·AI 초안을 쓴 경우 글·영상 설명에 AI 생성(보조) 활용 표기를 넣었으면 체크하세요.</small>
+          </span>
+        </label>
+        <div class="ai-disclosure-context" id="ai-disclosure-context" hidden></div>
         <button class="btn btn-green" id="pub-btn" onclick="markPub()">🚀 선택 플랫폼 발행 + 클립 체크</button>
         <div class="local-stats" id="local-stats">오늘 발행 <b>0</b>건 · 누적 <b>0</b>건 <span>(이 기기 기록)</span></div>
       </div>
     </section>
 
-    <div class="foot-note">콘텐츠 스튜디오 v1.2 · 개인 업무보드와 완전 분리 · <a class="coach-link" href="admin.html">코칭 보드 →</a></div>
+    <div class="foot-note">콘텐츠 스튜디오 v1.3 · 개인 업무보드와 완전 분리 · <a class="coach-link" href="admin.html">코칭 보드 →</a></div>
   </main>
 
   <!-- 최초 1회 수강생 정보 · 발행 현황 코칭 보드 공유 동의(옵트인) -->
@@ -548,6 +668,7 @@
   var LOGS_KEY = 'clip_studio_logs_v1';
   var UI_KEY = 'clip_studio_ui_v1';
   var SOURCES_KEY = 'clip_studio_sources_v1';
+  var BRIDGE_KEY = 'clip_studio_bridge_v1';
   var SOURCE_DEFS = [
     { key: 'industry', emoji: '🏪', label: '내 업종 벤치마킹' },
     { key: 'hot_issue', emoji: '🔥', label: '요즘 뜨는 핫이슈' },
@@ -584,12 +705,12 @@
   var DEFAULT_COPY_TEXT = '';
   var DEFAULT_HOOK_TEXT = '';
   var DEFAULT_SUB_TEXT = '';
-  var state = { profile: null, build: null, pollTimer: null, pollTries: 0, profileMode: 'first', mode: 'marketing', outputType: 'video_first', textResult: null, sources: { selected: SOURCE_KEYS.slice(), industry: '', keyword: '' }, strategies: null, strategySource: '', topicCards: [], topicNote: '' };
+  var state = { profile: null, build: null, pollTimer: null, pollTries: 0, profileMode: 'first', mode: 'marketing', outputType: 'video_first', textResult: null, sources: { selected: SOURCE_KEYS.slice(), industry: '', keyword: '' }, strategies: null, strategySource: '', topicCards: [], topicNote: '', bridge: { line: '', auto: '' }, media: { mode: 'none', name: '', size: 0, kind: '' }, voice: null, aiDisclosureChecked: false };
 
   var tabs = document.querySelectorAll('.tab');
   var panels = document.querySelectorAll('.panel');
 
-  function configVersion(){ return String(CFG.version || 'v1.2'); }
+  function configVersion(){ return String(CFG.version || 'v1.3'); }
   function getEndpoint(){ return String(CFG.endpoint || '').trim(); }
   function pad2(n){ return (n < 10 ? '0' : '') + n; }
 
@@ -1047,6 +1168,8 @@
       else if(mix.noMatch) txt += ' · 맞는 업종 카드가 없어 전체 업종 표시';
       meta.textContent = txt;
     }
+    updateBridgeTip();
+    updateBridge(false);
   }
   function applySourceUi(){
     var cbs = document.querySelectorAll('.source-cb');
@@ -1095,11 +1218,331 @@
         el.classList.add('selected');
         var picked = document.getElementById('picked-topic');
         if(picked) picked.textContent = el.getAttribute('data-topic');
+        updateBridgeTip();
+        updateBridge(false);
       });
     }
     applySourceUi();
     loadStrategies();
     renderTopicCards();
+  }
+
+  /* ── v1.3 핫이슈 ↔ 내 사진 브리징 1줄 · AI 이미지 대체 · 내 목소리 10초 · AI 활용 표기 ── */
+  function formatBytes(n){
+    n = Number(n) || 0;
+    if(n < 1024) return n + ' B';
+    if(n < 1024 * 1024) return (n / 1024).toFixed(1).replace(/\.0$/, '') + ' KB';
+    return (n / (1024 * 1024)).toFixed(1).replace(/\.0$/, '') + ' MB';
+  }
+  function shortenText(s, max){
+    s = String(s === null || s === undefined ? '' : s).replace(/\s+/g, ' ').trim();
+    if(max && s.length > max) s = s.slice(0, max - 1).trim() + '…';
+    return s;
+  }
+  function getBridgeTopic(){
+    var t = getSelectedTopic();
+    if(!t && state.build && state.build.topic) t = state.build.topic;
+    return String(t || '').trim();
+  }
+  function getBridgeLine(){
+    var input = document.getElementById('bridge-line');
+    var v = input ? String(input.value || '') : String(state.bridge.line || '');
+    v = v.replace(/\s+/g, ' ').trim().slice(0, 120);
+    state.bridge.line = v;
+    return v;
+  }
+  function buildBridgeSuggestion(){
+    var topic = getBridgeTopic();
+    if(!topic) return '';
+    var memoEl = document.getElementById('my-story');
+    var memo = shortenText(memoEl ? memoEl.value : '', 46);
+    var m = state.media || { mode: 'none' };
+    var mediaWord = '';
+    if(m.mode === 'file') mediaWord = (m.kind === 'video') ? '내 10초 영상' : '내 가게 사진';
+    else if(m.mode === 'sample') mediaWord = '내 가게 사진';
+    else if(m.mode === 'ai') mediaWord = 'AI 이미지';
+    var subject = memo ? '‘' + memo + '’' : (mediaWord ? mediaWord + ' 한 장' : '우리 가게 이야기');
+    var tail;
+    if(/연말|마감|12월/.test(topic)) tail = '연말 마감으로 바쁜 지금, ' + subject + '로 손님께 꼭 챙길 한 가지를 전합니다.';
+    else if(/새해|신년|계획/.test(topic)) tail = '새해 계획을 세우는 손님께 ' + subject + '를 한마디로 건넵니다.';
+    else if(/요즘|트렌드|바라는/.test(topic)) tail = '요즘 손님이 바라는 것, ' + subject + '로 먼저 보여 드립니다.';
+    else if(/단골|친구|추천/.test(topic)) tail = '단골이 친구를 데려오는 이유, ' + subject + '에서 시작됩니다.';
+    else if(/포기|자부심/.test(topic)) tail = '사장님이 절대 포기 안 하는 한 가지, 바로 ' + subject + '입니다.';
+    else if(/처음|놀라는|신규/.test(topic)) tail = '처음 오신 분들이 놀라는 포인트, 바로 ' + subject + '입니다.';
+    else if(/첫 화면|업종|벤치마킹/.test(topic)) tail = '우리 업종에서 잘 되는 가게는 첫 화면이 다르다 — 오늘은 ' + subject + '로 그 차이를 보여 드립니다.';
+    else if(/질문|묻는/.test(topic)) tail = '손님이 꼭 묻는 질문 하나, ' + subject + '로 답해 드립니다.';
+    else if(/예약|찾는/.test(topic)) tail = '예약 전에 손님이 가장 많이 찾는 것, ' + subject + '로 짚어 드립니다.';
+    else tail = '‘' + topic + '’ — 오늘은 ' + subject + '로 그 이야기를 꺼냅니다.';
+    return shortenText(tail, 120);
+  }
+  function saveBridgeState(){
+    var mode = (state.media && (state.media.mode === 'ai' || state.media.mode === 'sample')) ? state.media.mode : 'none';
+    saveJSON(BRIDGE_KEY, { line: shortenText(state.bridge.line, 120), auto: shortenText(state.bridge.auto, 120), mediaMode: mode });
+  }
+  function loadBridgeState(){
+    var saved = loadJSON(BRIDGE_KEY, null);
+    if(!saved || typeof saved !== 'object') saved = {};
+    state.bridge = { line: shortenText(saved.line, 120), auto: shortenText(saved.auto, 120) };
+    var mm = (saved.mediaMode === 'ai' || saved.mediaMode === 'sample') ? saved.mediaMode : 'none';
+    state.media = { mode: mm, name: '', size: 0, kind: '' };
+  }
+  function mediaLabelText(){
+    var m = state.media || { mode: 'none' };
+    if(m.mode === 'file') return (m.kind === 'video' ? '🎞 내 영상 · ' : '📷 내 사진 · ') + m.name;
+    if(m.mode === 'sample') return '🖼 내 가게 사진 (샘플)';
+    if(m.mode === 'ai') return '🤖 AI 이미지 대체 · AI 활용 표기 필요';
+    return '📷 사진 미선택';
+  }
+  function renderBridgePreview(){
+    var el = document.getElementById('bridge-preview');
+    if(!el) return;
+    var topic = getBridgeTopic() || '소재 미선택';
+    var input = document.getElementById('bridge-line');
+    var line = input ? String(input.value || '').trim() : '';
+    el.innerHTML = '';
+    var b = document.createElement('b');
+    b.textContent = '🔥 ' + topic;
+    el.appendChild(b);
+    var span = document.createElement('span');
+    span.textContent = ' ↔ ' + mediaLabelText() + ' → ';
+    el.appendChild(span);
+    var em = document.createElement('em');
+    em.textContent = line || '브리징 1줄을 입력하거나 ✨ 자동 제안을 눌러 보세요';
+    el.appendChild(em);
+    el.setAttribute('data-media', (state.media && state.media.mode) || 'none');
+    var chip = document.getElementById('bridge-topic-chip');
+    if(chip){
+      var src = (function(){ var c = document.querySelector('.topic-card.selected'); return c ? (c.getAttribute('data-source') || '') : ''; })();
+      chip.textContent = topic;
+      chip.className = 'bridge-topic-chip' + (src === 'hot_issue' ? ' hot' : '');
+    }
+  }
+  function updateBridge(forceSuggest){
+    var input = document.getElementById('bridge-line');
+    if(!input) return;
+    if(forceSuggest){
+      var sug0 = buildBridgeSuggestion();
+      input.value = sug0;
+      state.bridge.line = sug0;
+      state.bridge.auto = sug0;
+    } else {
+      var cur = String(input.value || '').trim();
+      var sug = buildBridgeSuggestion();
+      if(sug && (!cur || (state.bridge.auto && cur === state.bridge.auto))){
+        input.value = sug;
+        state.bridge.line = sug;
+        state.bridge.auto = sug;
+      }
+    }
+    saveBridgeState();
+    renderBridgePreview();
+  }
+  function suggestBridge(force){
+    updateBridge(force !== false);
+    if(force){ toast('브리징 1줄을 자동 제안으로 채웠어요'); }
+  }
+  function updateBridgeTip(){
+    var el = document.getElementById('bridge-tip');
+    if(!el) return;
+    var t = getSelectedTopic();
+    el.innerHTML = '';
+    var b = document.createElement('b');
+    b.textContent = '🔥 핫이슈 ↔ 내 사진 브리징';
+    el.appendChild(b);
+    el.appendChild(document.createTextNode(' · 선택한 소재 ‘' + (t || '-') + '’를 ② 내 이야기에서 내 사진·메모와 1줄로 이어 드려요.'));
+  }
+  function setPhotoUi(){
+    var box = document.getElementById('photo-box');
+    if(!box) return;
+    var info = document.getElementById('photo-file-info');
+    var nameEl = document.getElementById('photo-file-name');
+    var note = document.getElementById('ai-image-note');
+    var noneBtn = document.getElementById('photo-none-btn');
+    var m = state.media || { mode: 'none' };
+    box.classList.toggle('has', m.mode === 'sample' || m.mode === 'file');
+    box.classList.toggle('ai', m.mode === 'ai');
+    if(m.mode === 'file'){
+      box.textContent = '✓ 내 사진 첨부됨 — ' + m.name;
+      if(info) info.hidden = false;
+      if(nameEl){
+        nameEl.textContent = '';
+        nameEl.appendChild(document.createTextNode((m.kind === 'video' ? '🎞 ' : '📷 ') + m.name));
+        var sm = document.createElement('small');
+        sm.textContent = formatBytes(m.size) + (m.kind === 'video' ? ' · 10초 이내 영상' : ' · 사진');
+        nameEl.appendChild(sm);
+      }
+    } else {
+      if(info) info.hidden = true;
+      if(m.mode === 'sample') box.textContent = '✓ 샘플 가게 사진 1장 첨부됨 (다시 누르면 해제)';
+      else if(m.mode === 'ai') box.textContent = '🚫 사진 없음 — AI 이미지로 대체 (④ AI 활용 표기 꼭 확인)';
+      else box.textContent = '📷 눌러서 가게 사진 1장 첨부 (탭하면 샘플 첨부됨)';
+    }
+    if(note) note.hidden = m.mode !== 'ai';
+    if(noneBtn){
+      noneBtn.textContent = m.mode === 'ai' ? '↩️ 사진 없음 해제' : '🚫 사진 없음 → AI 이미지 대체';
+      noneBtn.classList.toggle('accent', m.mode === 'ai');
+    }
+    updateBridge(false);
+  }
+  function clearPhotoFileInput(){
+    var input = document.getElementById('photo-file');
+    if(input) input.value = '';
+  }
+  function togglePhoto(){
+    if(state.media.mode === 'sample'){
+      state.media = { mode: 'none', name: '', size: 0, kind: '' };
+    } else {
+      clearPhotoFileInput();
+      state.media = { mode: 'sample', name: '', size: 0, kind: 'image' };
+    }
+    setPhotoUi();
+  }
+  function toggleNoPhoto(){
+    if(state.media.mode === 'ai'){
+      state.media = { mode: 'none', name: '', size: 0, kind: '' };
+    } else {
+      clearPhotoFileInput();
+      state.media = { mode: 'ai', name: '', size: 0, kind: '' };
+    }
+    setPhotoUi();
+    if(state.media.mode === 'ai') toast('사진 없음 — AI 이미지로 대체합니다. 발행 전 AI 활용 표기 체크를 꼭 해 주세요');
+  }
+  function onPhotoFileChange(){
+    var input = document.getElementById('photo-file');
+    var f = input && input.files && input.files[0];
+    if(!f){
+      if(state.media.mode === 'file') state.media = { mode: 'none', name: '', size: 0, kind: '' };
+      setPhotoUi();
+      return;
+    }
+    var isVideo = !!(f.type && f.type.indexOf('video') === 0);
+    var isImage = !!(f.type && f.type.indexOf('image') === 0);
+    if(!isVideo && !isImage){
+      toast('사진 또는 영상 파일만 첨부할 수 있어요');
+      input.value = '';
+      return;
+    }
+    state.media = { mode: 'file', name: String(f.name || '').slice(0, 80), size: Number(f.size) || 0, kind: isVideo ? 'video' : 'image' };
+    setPhotoUi();
+    toast(isVideo ? '내 영상이 첨부됐어요 · 10초 이내 영상을 권장해요' : '내 사진이 첨부됐어요');
+  }
+  function removePhoto(){
+    clearPhotoFileInput();
+    state.media = { mode: 'none', name: '', size: 0, kind: '' };
+    setPhotoUi();
+    toast('첨부한 사진을 제거했어요');
+  }
+  function setVoiceUi(){
+    var v = state.voice;
+    var info = document.getElementById('voice-file-info');
+    var nameEl = document.getElementById('voice-file-name');
+    var fb = document.getElementById('voice-fallback');
+    var st = document.getElementById('t3-voice-status');
+    if(info) info.hidden = !v;
+    if(nameEl){
+      nameEl.textContent = '';
+      if(v){
+        nameEl.appendChild(document.createTextNode('🎙 ' + v.name));
+        var sm = document.createElement('small');
+        sm.textContent = formatBytes(v.size) + ' · 내 목소리 10초';
+        nameEl.appendChild(sm);
+      }
+    }
+    if(fb) fb.hidden = !!v;
+    if(st){
+      st.textContent = v
+        ? ('🎙 내 목소리: ' + v.name + ' (' + formatBytes(v.size) + ') → ③ 바로 영상에서 이 목소리로 합성해요')
+        : '🎙 내 목소리: 미첨부 → 사무실 PC Edge TTS 자동 폴백';
+      st.className = 'voice-status' + (v ? ' on' : '');
+    }
+    applyStepLabels(state.outputType);
+  }
+  function onVoiceFileChange(){
+    var input = document.getElementById('voice-file');
+    var f = input && input.files && input.files[0];
+    if(!f){ state.voice = null; setVoiceUi(); return; }
+    if(f.type && f.type.indexOf('audio') !== 0){
+      toast('오디오 파일만 업로드할 수 있어요 (mp3 · m4a · wav)');
+      input.value = '';
+      state.voice = null;
+      setVoiceUi();
+      return;
+    }
+    state.voice = { name: String(f.name || '').slice(0, 80), size: Number(f.size) || 0, type: f.type || 'audio' };
+    setVoiceUi();
+    toast('내 목소리 파일이 첨부됐어요');
+  }
+  function removeVoice(){
+    var input = document.getElementById('voice-file');
+    if(input) input.value = '';
+    state.voice = null;
+    setVoiceUi();
+    toast('내 목소리를 제거했어요 — 사무실 PC Edge TTS 자동 폴백으로 진행돼요');
+  }
+  function initBridge(){
+    var input = document.getElementById('bridge-line');
+    if(input){
+      input.value = state.bridge.line || '';
+      input.addEventListener('input', function(){
+        state.bridge.line = String(input.value || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+        saveBridgeState();
+        renderBridgePreview();
+      });
+    }
+    var story = document.getElementById('my-story');
+    if(story) story.addEventListener('input', function(){ updateBridge(false); });
+    var pf = document.getElementById('photo-file');
+    if(pf) pf.addEventListener('change', onPhotoFileChange);
+    var vf = document.getElementById('voice-file');
+    if(vf) vf.addEventListener('change', onVoiceFileChange);
+    setPhotoUi();
+    setVoiceUi();
+    updateBridge(false);
+    updateBridgeTip();
+  }
+  function isAiDisclosureChecked(){
+    var el = document.getElementById('ai-disclosure-check');
+    return !!(el && el.checked);
+  }
+  function ensureAiDisclosure(){
+    if(isAiDisclosureChecked()) return true;
+    toast('AI 생성/보조 활용 표기 완료를 먼저 체크해 주세요 (발행·복사 전 확인 필수)');
+    var el = document.getElementById('ai-disclosure-check');
+    if(el && el.scrollIntoView){ try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch(e){} }
+    return false;
+  }
+  function applyAiDisclosureGuard(){
+    var ok = isAiDisclosureChecked();
+    state.aiDisclosureChecked = ok;
+    var ids = ['pub-btn', 'copy-text-btn', 'copy-blog-btn', 'copy-cards-btn'];
+    for(var i = 0; i < ids.length; i++){
+      var el = document.getElementById(ids[i]);
+      if(!el) continue;
+      el.classList.toggle('guard-off', !ok);
+      el.setAttribute('aria-disabled', ok ? 'false' : 'true');
+    }
+    renderPublishButton();
+    var ctx = document.getElementById('ai-disclosure-context');
+    if(ctx){
+      var parts = [];
+      if(state.media && state.media.mode === 'ai') parts.push('사진 없음 → AI 이미지 대체');
+      if(state.voice) parts.push('내 목소리 첨부');
+      var bridgeNow = getBridgeLine();
+      if(bridgeNow) parts.push('브리징 1줄 반영');
+      if(parts.length){
+        ctx.hidden = false;
+        ctx.textContent = '⚠ 이번 클립: ' + parts.join(' · ') + ' — AI 활용 표기를 발행 글·영상 설명에 꼭 넣고 위 체크를 확인해 주세요.';
+      } else {
+        ctx.hidden = true;
+        ctx.textContent = '';
+      }
+    }
+  }
+  function resetAiDisclosure(){
+    var el = document.getElementById('ai-disclosure-check');
+    if(el) el.checked = false;
+    state.aiDisclosureChecked = false;
+    applyAiDisclosureGuard();
   }
 
   /* ── v1.1 글 먼저: 블로그 장문 원고 + 인스타 카드뉴스 초안 (무료 템플릿 생성) ── */
@@ -1257,6 +1700,10 @@
     var chip = document.getElementById('t3-branch');
     if(title) title.textContent = ot === 'text_first' ? '블로그 원고 · 카드뉴스 작성 중' : '영상 자동 제작 진행 중';
     if(sub) sub.textContent = '창을 닫아 두셔도 끝까지 만들어 놓고 완료 알림을 보내 드려요 · ' + (ot === 'text_first' ? '글 먼저 갈래' : '바로 영상 갈래');
+    if(ot === 'video_first'){
+      var s3sub = document.getElementById('st3-s');
+      if(s3sub) s3sub.textContent = state.voice ? '내 목소리 10초 + PC 브릿지 FFmpeg 9.1 합성' : 'PC 브릿지 · FFmpeg 9.1 + Edge TTS (1.1x)';
+    }
     if(chip){
       chip.textContent = OUTPUT_LABELS[ot] + ' 갈래';
       chip.className = 'step-branch' + (ot === 'text_first' ? '' : ' video');
@@ -1394,8 +1841,9 @@
     if(sub) sub.innerHTML = isText
       ? '블로그 원고 복사 + 카드뉴스 초안으로 <b>네이버 블로그·인스타</b>에 바로 붙여넣으세요'
       : '영상 저장 + 문구 복사해서 네이버 앱 클립에 붙여넣고 <b>발행</b> 1탭만 누르세요';
-    if(isText) renderTextResult(b); else applyPreview(b);
-    renderPublishButton();
+    var isText_selected = ot === 'text_first';
+    if(isText_selected) renderTextResult(b); else applyPreview(b);
+    applyAiDisclosureGuard();
   }
 
   function applyStatusToBuild(req){
@@ -1485,6 +1933,9 @@
       sourceTypes: getSelectedSources(),
       industry: getSourceIndustry(),
       keyword: getSourceKeyword(),
+      bridgeLine: getBridgeLine(),
+      voiceClipName: state.voice ? state.voice.name : '',
+      aiDisclosureChecked: isAiDisclosureChecked(),
       fromText: !!(opts && opts.fromText),
       consent: !!profile.consent,
       createdAt: new Date().toISOString(),
@@ -1503,6 +1954,7 @@
     saveBuildHistory(build);
     saveJSON(BUILD_KEY, build);
     resetPublishPanel();
+    resetAiDisclosure();
     go('t3');
     renderSteps('queued', ot);
 
@@ -1545,6 +1997,9 @@
       sourceTypes: build.sourceTypes,
       industry: build.industry,
       keyword: build.keyword,
+      bridgeLine: build.bridgeLine,
+      voiceClipName: build.voiceClipName,
+      aiDisclosureChecked: isAiDisclosureChecked(),
       consent: true
     }).then(function(res){
       if(!state.build || state.build.localId !== build.localId) return;
@@ -1628,6 +2083,7 @@
   }
   function markPub(){
     if(!state.profile){ openProfileModal('first'); return; }
+    if(!ensureAiDisclosure()) return;
     var profile = state.profile;
     var b = state.build;
     var mode = getSelectedMode();
@@ -1638,6 +2094,8 @@
         topic: getSelectedTopic(), story: String(document.getElementById('my-story').value || '').trim(),
         platforms: getSelectedPlatforms(), mode: mode, disclosureAuto: disclosureAuto, outputType: state.outputType,
         sourceTypes: getSelectedSources(), industry: getSourceIndustry(), keyword: getSourceKeyword(),
+        bridgeLine: getBridgeLine(), voiceClipName: state.voice ? state.voice.name : '',
+        aiDisclosureChecked: true,
         fromText: false, consent: !!profile.consent,
         createdAt: new Date().toISOString(), status: 'local', synced: false,
         mp4Url: '', caption: '', logId: '', published: false, publishedLocal: false, logSynced: false, error: ''
@@ -1654,6 +2112,7 @@
     b.mode = mode;
     b.disclosureAuto = disclosureAuto;
     b.outputType = outputType;
+    b.aiDisclosureChecked = true;
     if(!b.logId) b.logId = makeId('log');
     var now = new Date();
     var dateKey = kstDateKey(now);
@@ -1666,6 +2125,9 @@
       mode: mode,
       disclosureAuto: disclosureAuto,
       outputType: outputType,
+      bridgeLine: b.bridgeLine || '',
+      voiceClipName: b.voiceClipName || '',
+      aiDisclosureChecked: true,
       requestId: b.requestId || '',
       nickname: profile.nickname,
       studentId: profile.studentId
@@ -1701,6 +2163,9 @@
       mode: mode,
       disclosureAuto: disclosureAuto,
       outputType: outputType,
+      bridgeLine: b.bridgeLine || '',
+      voiceClipName: b.voiceClipName || '',
+      aiDisclosureChecked: true,
       consent: true
     }).then(function(res){
       b.published = true;
@@ -1725,14 +2190,10 @@
   function go(id){
     tabs.forEach(function(t){ t.classList.toggle('active', t.dataset.t === id); });
     panels.forEach(function(p){ p.classList.toggle('active', p.id === id); });
+    if(id === 't2') updateBridge(false);
     if(id === 't4') renderResult(state.build);
-    if(id === 't3') applyStepLabels(getBuildOutputType(state.build));
+    if(id === 't3'){ applyStepLabels(getBuildOutputType(state.build)); setVoiceUi(); }
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-  function togglePhoto(){
-    var el = document.getElementById('photo-box');
-    var has = el.classList.toggle('has');
-    el.textContent = has ? '✓ 샘플 가게 사진 1장 첨부됨 (다시 누르면 해제)' : '📷 눌러서 가게 사진 1장 첨부 (미리보기용 샘플)';
   }
   function toast(msg){
     var t = document.getElementById('toast');
@@ -1741,17 +2202,20 @@
     setTimeout(function(){ t.classList.remove('show'); }, 2200);
   }
   function copyText(){
+    if(!ensureAiDisclosure()) return;
     var txt = document.getElementById('copy-text').textContent;
     if(navigator.clipboard) navigator.clipboard.writeText(txt).catch(function(){});
     toast('클립보드에 문구 복사 완료!');
   }
   function copyBlog(){
+    if(!ensureAiDisclosure()) return;
     var res = state.textResult || buildTextResult(state.build);
     var txt = res.title + '\n\n' + res.body;
     if(navigator.clipboard) navigator.clipboard.writeText(txt).catch(function(){});
     toast('블로그 원고를 복사했어요!');
   }
   function copyCards(){
+    if(!ensureAiDisclosure()) return;
     var res = state.textResult || buildTextResult(state.build);
     var txt = cardsAsText(res);
     if(navigator.clipboard) navigator.clipboard.writeText(txt).catch(function(){});
@@ -1776,7 +2240,14 @@
     applyStepLabels(state.outputType);
 
     tabs.forEach(function(t){ t.addEventListener('click', function(){ go(t.dataset.t); }); });
+    loadBridgeState();
     initSources();
+    initBridge();
+    document.getElementById('ai-disclosure-check').addEventListener('change', function(){
+      state.aiDisclosureChecked = !!this.checked;
+      applyAiDisclosureGuard();
+      if(this.checked) toast('AI 생성/보조 활용 표기 완료를 확인했어요');
+    });
 
     document.querySelectorAll('.mode-btn').forEach(function(btn){
       btn.addEventListener('click', function(){ setMode(btn.getAttribute('data-mode')); });
@@ -1817,6 +2288,7 @@
     applyDefaultPlatforms(state.outputType);
 
     renderLocalStats();
+    applyAiDisclosureGuard();
     var b = state.build;
     if(b && b.status && b.status !== 'local' && b.status !== 'demo'){
       renderSteps(b.status, getBuildOutputType(b));

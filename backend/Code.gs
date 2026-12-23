@@ -1,6 +1,6 @@
 /**
  * ═══════════════════════════════════════════════════════════════════════════
- * 콘텐츠 스튜디오 v1.2 (clip-studio) — Google Sheet + Apps Script 0원 백엔드
+ * 콘텐츠 스튜디오 v1.3 (clip-studio) — Google Sheet + Apps Script 0원 백엔드
  * ═══════════════════════════════════════════════════════════════════════════
  *
  * ■ 구조 (전부 무료)
@@ -19,11 +19,14 @@
  *   GET  ?action=ping                          → 연결 확인
  *   GET  &callback=함수명                      → JSONP 응답도 지원 (Apps Script GET CORS 우회)
  *   POST { action:"enqueue", studentId, nickname, topic, story, platforms, mode, disclosureAuto, outputType,
- *          sourceTypes:["industry","hot_issue"], industry, keyword, consent }
+ *          sourceTypes:["industry","hot_issue"], industry, keyword, bridgeLine, voiceClipName, aiDisclosureChecked, consent }
  *        mode: "marketing" | "affiliate" (기본 "marketing"), disclosureAuto: true/false
  *        outputType: "text_first" (글 먼저) | "video_first" (바로 영상, 기본값 · 기존 행 빈칸도 video_first)
  *        sourceTypes(선택): 선택한 전략 소스 배열 — industry | hot_issue | hq_strategy (없어도 오류 없음)
  *        industry · keyword(선택): ① 소재의 ‘내 업종’ 입력값 (없으면 빈칸, 없어도 오류 없음)
+ *        bridgeLine(선택, v1.3): 핫이슈 ↔ 내 사진 브리징 1줄 (최대 200자, 없으면 빈칸)
+ *        voiceClipName(선택, v1.3): 내 목소리 10초 파일명 (최대 200자, 없으면 빈칸 = 사무실 PC Edge TTS 자동 폴백)
+ *        aiDisclosureChecked(선택, v1.3): 네이버 AI 생성/보조 활용 표기 확인 체크 (true/false, 없으면 false)
  *   POST { action:"log_publish", logId, studentId, nickname, topic, requestId, platforms, mode, disclosureAuto, outputType, consent }
  *   POST { action:"update_status", requestId, status, mp4Url, caption, videoDurationSec, workerNote }
  *
@@ -31,7 +34,7 @@
  *   · consent(공유 동의)가 true인 데이터만 저장·집계합니다. (동의 안 하면 브라우저 로컬에만 기록)
  *   · 저장 항목: 닉네임·studentId·주제·대본·플랫폼·발행 시각뿐. 실명·전화번호·비밀번호는 받지 않습니다.
  *   · 시트 이름(requests/logs)은 바꾸지 마세요. (바꾸려면 CLIP_CONFIG도 함께 수정)
- *   · 기존 v1.0/v1.1 시트 호환: 없는 헤더(outputType·sourceTypes·industry·keyword)는 ensureSheet_가 오른쪽 끝에 자동으로 추가합니다.
+ *   · 기존 v1.0/v1.1/v1.2 시트 호환: 없는 헤더(outputType·sourceTypes·industry·keyword·bridgeLine·voiceClipName·aiDisclosureChecked)는 ensureSheet_가 오른쪽 끝에 자동으로 추가합니다.
  *   · 배포: 확장 프로그램 → Apps Script → 배포 → 새 배포 → 웹 앱
  *           실행 계정 "나" / 액세스 "모든 사용자" → /exec URL 복사
  *           → index.html·admin.html 상단 CLIP_STUDIO_CONFIG.endpoint에 붙여넣기
@@ -49,7 +52,8 @@ var CLIP_CONFIG = {
 var REQUEST_HEADERS = [
   'requestId', 'createdAt', 'updatedAt', 'studentId', 'nickname', 'topic', 'story',
   'platforms', 'mode', 'disclosureAuto', 'outputType', 'consent', 'status', 'mp4Url', 'caption', 'videoDurationSec', 'workerNote',
-  'sourceTypes', 'industry', 'keyword'
+  'sourceTypes', 'industry', 'keyword',
+  'bridgeLine', 'voiceClipName', 'aiDisclosureChecked'
 ];
 
 var LOG_HEADERS = [
@@ -72,7 +76,7 @@ function doGet(e) {
     if (action === 'summary') out = handleSummary_();
     else if (action === 'queue') out = handleQueue_(p);
     else if (action === 'status') out = handleStatus_(p);
-    else if (action === 'ping') out = { ok: true, data: { service: 'content-studio-backend', version: 'v1.2', time: new Date().toISOString() } };
+    else if (action === 'ping') out = { ok: true, data: { service: 'content-studio-backend', version: 'v1.3', time: new Date().toISOString() } };
     else out = { ok: false, code: 'unknown_action', message: '지원하지 않는 action 입니다.' };
     return jsonOut_(out, callback);
   } catch (err) {
@@ -118,6 +122,9 @@ function handleEnqueue_(body) {
   var sourceTypes = normalizeSourceTypes_(body.sourceTypes);
   var industry = cleanStr_(body.industry, 80);
   var keyword = cleanStr_(body.keyword, 80);
+  var bridgeLine = cleanStr_(body.bridgeLine, 200);
+  var voiceClipName = cleanStr_(body.voiceClipName, 200);
+  var aiDisclosureChecked = isTrue_(body.aiDisclosureChecked);
   if (!nickname) return { ok: false, code: 'missing_nickname', message: '닉네임이 필요합니다.' };
   if (!topic) return { ok: false, code: 'missing_topic', message: '주제(topic)가 필요합니다.' };
   if (!studentId) studentId = 'stu_' + Utilities.getUuid().replace(/-/g, '').slice(0, 10);
@@ -148,9 +155,12 @@ function handleEnqueue_(body) {
       workerNote: '',
       sourceTypes: sourceTypes.join(','),
       industry: industry,
-      keyword: keyword
+      keyword: keyword,
+      bridgeLine: bridgeLine,
+      voiceClipName: voiceClipName,
+      aiDisclosureChecked: aiDisclosureChecked
     });
-    return { ok: true, data: { requestId: requestId, status: 'queued', mode: mode, disclosureAuto: disclosureAuto, outputType: outputType, sourceTypes: sourceTypes, industry: industry, keyword: keyword, createdAt: iso } };
+    return { ok: true, data: { requestId: requestId, status: 'queued', mode: mode, disclosureAuto: disclosureAuto, outputType: outputType, sourceTypes: sourceTypes, industry: industry, keyword: keyword, bridgeLine: bridgeLine, voiceClipName: voiceClipName, aiDisclosureChecked: aiDisclosureChecked, createdAt: iso } };
   } finally {
     lock.releaseLock();
   }
@@ -602,6 +612,9 @@ function requestToJson_(obj) {
     sourceTypes: normalizeSourceTypes_(obj.sourceTypes),
     industry: cleanStr_(obj.industry, 80),
     keyword: cleanStr_(obj.keyword, 80),
+    bridgeLine: cleanStr_(obj.bridgeLine, 200),
+    voiceClipName: cleanStr_(obj.voiceClipName, 200),
+    aiDisclosureChecked: isTrue_(obj.aiDisclosureChecked),
     consent: isTrue_(obj.consent),
     status: cleanStr_(obj.status, 20) || 'queued',
     mp4Url: cleanStr_(obj.mp4Url, 1000),
