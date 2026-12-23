@@ -1,6 +1,6 @@
 /**
  * ═══════════════════════════════════════════════════════════════════════════
- * 클립 스튜디오 v1 — Google Sheet + Apps Script 0원 백엔드
+ * 콘텐츠 스튜디오 v1.1 (clip-studio) — Google Sheet + Apps Script 0원 백엔드
  * ═══════════════════════════════════════════════════════════════════════════
  *
  * ■ 구조 (전부 무료)
@@ -18,15 +18,17 @@
  *   GET  ?action=status&requestId=req_...      → 개별 제작 요청 상태 (학생 앱 폴링용)
  *   GET  ?action=ping                          → 연결 확인
  *   GET  &callback=함수명                      → JSONP 응답도 지원 (Apps Script GET CORS 우회)
- *   POST { action:"enqueue", studentId, nickname, topic, story, platforms, mode, disclosureAuto, consent }
+ *   POST { action:"enqueue", studentId, nickname, topic, story, platforms, mode, disclosureAuto, outputType, consent }
  *        mode: "marketing" | "affiliate" (기본 "marketing"), disclosureAuto: true/false
- *   POST { action:"log_publish", logId, studentId, nickname, topic, requestId, platforms, mode, disclosureAuto, consent }
+ *        outputType: "text_first" (글 먼저) | "video_first" (바로 영상, 기본값 · 기존 행 빈칸도 video_first)
+ *   POST { action:"log_publish", logId, studentId, nickname, topic, requestId, platforms, mode, disclosureAuto, outputType, consent }
  *   POST { action:"update_status", requestId, status, mp4Url, caption, videoDurationSec, workerNote }
  *
  * ■ 원칙
  *   · consent(공유 동의)가 true인 데이터만 저장·집계합니다. (동의 안 하면 브라우저 로컬에만 기록)
  *   · 저장 항목: 닉네임·studentId·주제·대본·플랫폼·발행 시각뿐. 실명·전화번호·비밀번호는 받지 않습니다.
  *   · 시트 이름(requests/logs)은 바꾸지 마세요. (바꾸려면 CLIP_CONFIG도 함께 수정)
+ *   · 기존 v1.0 시트 호환: outputType 헤더가 없으면 ensureSheet_가 오른쪽 끝에 자동으로 추가합니다.
  *   · 배포: 확장 프로그램 → Apps Script → 배포 → 새 배포 → 웹 앱
  *           실행 계정 "나" / 액세스 "모든 사용자" → /exec URL 복사
  *           → index.html·admin.html 상단 CLIP_STUDIO_CONFIG.endpoint에 붙여넣기
@@ -43,12 +45,12 @@ var CLIP_CONFIG = {
 
 var REQUEST_HEADERS = [
   'requestId', 'createdAt', 'updatedAt', 'studentId', 'nickname', 'topic', 'story',
-  'platforms', 'mode', 'disclosureAuto', 'consent', 'status', 'mp4Url', 'caption', 'videoDurationSec', 'workerNote'
+  'platforms', 'mode', 'disclosureAuto', 'outputType', 'consent', 'status', 'mp4Url', 'caption', 'videoDurationSec', 'workerNote'
 ];
 
 var LOG_HEADERS = [
   'logId', 'timestamp', 'dateKey', 'studentId', 'nickname', 'topic', 'requestId', 'platforms',
-  'mode', 'disclosureAuto', 'consent'
+  'mode', 'disclosureAuto', 'outputType', 'consent'
 ];
 
 var VALID_STATUSES = ['queued', 'processing', 'done', 'error', 'published'];
@@ -66,7 +68,7 @@ function doGet(e) {
     if (action === 'summary') out = handleSummary_();
     else if (action === 'queue') out = handleQueue_(p);
     else if (action === 'status') out = handleStatus_(p);
-    else if (action === 'ping') out = { ok: true, data: { service: 'clip-studio-backend', version: 'v1.0', time: new Date().toISOString() } };
+    else if (action === 'ping') out = { ok: true, data: { service: 'content-studio-backend', version: 'v1.1', time: new Date().toISOString() } };
     else out = { ok: false, code: 'unknown_action', message: '지원하지 않는 action 입니다.' };
     return jsonOut_(out, callback);
   } catch (err) {
@@ -108,6 +110,7 @@ function handleEnqueue_(body) {
   var platforms = normalizePlatforms_(body.platforms);
   var mode = normalizeMode_(body.mode);
   var disclosureAuto = (mode === 'affiliate') && isTrue_(body.disclosureAuto);
+  var outputType = normalizeOutputType_(body.outputType);
   if (!nickname) return { ok: false, code: 'missing_nickname', message: '닉네임이 필요합니다.' };
   if (!topic) return { ok: false, code: 'missing_topic', message: '주제(topic)가 필요합니다.' };
   if (!studentId) studentId = 'stu_' + Utilities.getUuid().replace(/-/g, '').slice(0, 10);
@@ -129,6 +132,7 @@ function handleEnqueue_(body) {
       platforms: platforms.join(','),
       mode: mode,
       disclosureAuto: disclosureAuto,
+      outputType: outputType,
       consent: true,
       status: 'queued',
       mp4Url: '',
@@ -136,7 +140,7 @@ function handleEnqueue_(body) {
       videoDurationSec: '',
       workerNote: ''
     });
-    return { ok: true, data: { requestId: requestId, status: 'queued', mode: mode, disclosureAuto: disclosureAuto, createdAt: iso } };
+    return { ok: true, data: { requestId: requestId, status: 'queued', mode: mode, disclosureAuto: disclosureAuto, outputType: outputType, createdAt: iso } };
   } finally {
     lock.releaseLock();
   }
@@ -156,6 +160,7 @@ function handleLogPublish_(body) {
   var platforms = normalizePlatforms_(body.platforms);
   var mode = normalizeMode_(body.mode);
   var disclosureAuto = (mode === 'affiliate') && isTrue_(body.disclosureAuto);
+  var outputType = normalizeOutputType_(body.outputType);
   var logId = cleanStr_(body.logId, 100) || makeId_('log');
 
   var lock = LockService.getScriptLock();
@@ -171,6 +176,7 @@ function handleLogPublish_(body) {
           logId: logId,
           dateKey: dateKeyOf_(eo.dateKey, eo.timestamp),
           timestamp: timeStr_(eo.timestamp),
+          outputType: normalizeOutputType_(eo.outputType),
           duplicate: true
         }
       };
@@ -189,9 +195,10 @@ function handleLogPublish_(body) {
       platforms: platforms.join(','),
       mode: mode,
       disclosureAuto: disclosureAuto,
+      outputType: outputType,
       consent: true
     });
-    return { ok: true, data: { logId: logId, dateKey: dateKey, timestamp: iso } };
+    return { ok: true, data: { logId: logId, dateKey: dateKey, timestamp: iso, outputType: outputType } };
   } finally {
     lock.releaseLock();
   }
@@ -581,6 +588,7 @@ function requestToJson_(obj) {
     platforms: platformsFromCell_(obj.platforms),
     mode: normalizeMode_(obj.mode),
     disclosureAuto: isTrue_(obj.disclosureAuto),
+    outputType: normalizeOutputType_(obj.outputType),
     consent: isTrue_(obj.consent),
     status: cleanStr_(obj.status, 20) || 'queued',
     mp4Url: cleanStr_(obj.mp4Url, 1000),
@@ -611,6 +619,12 @@ function platformsFromCell_(cell) {
 function normalizeMode_(v) {
   var s = cleanStr_(v, 20).toLowerCase();
   return s === 'affiliate' ? 'affiliate' : 'marketing';
+}
+
+/** v1.1 갈래: text_first(글 먼저) | video_first(바로 영상). 빈칸(기존 v1.0 행)은 video_first로 본다. */
+function normalizeOutputType_(v) {
+  var s = cleanStr_(v, 20).toLowerCase();
+  return s === 'text_first' ? 'text_first' : 'video_first';
 }
 
 function cleanStr_(v, max) {

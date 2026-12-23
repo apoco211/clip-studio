@@ -1,4 +1,4 @@
-# 클립 스튜디오 v1 — 0원 백엔드 세팅 가이드 (Google Sheet + Apps Script)
+# 콘텐츠 스튜디오 v1.1 (clip-studio) — 0원 백엔드 세팅 가이드 (Google Sheet + Apps Script)
 
 전부 무료로 돌아가는 구조입니다. 유료 서비스·서버·DB가 필요 없습니다.
 
@@ -49,7 +49,7 @@
 
    ```html
    <script>
-     window.CLIP_STUDIO_CONFIG = { endpoint: "https://script.google.com/macros/s/여기까지/exec", version: "v1.0" };
+     window.CLIP_STUDIO_CONFIG = { endpoint: "https://script.google.com/macros/s/여기까지/exec", version: "v1.1" };
    </script>
    ```
 
@@ -68,14 +68,14 @@
 
 | 확인 | 주소 | 정상 응답 예 |
 |---|---|---|
-| 연결 | `WEB_APP_URL?action=ping` | `{"ok":true,"data":{"service":"clip-studio-backend",...}}` |
+| 연결 | `WEB_APP_URL?action=ping` | `{"ok":true,"data":{"service":"content-studio-backend","version":"v1.1",...}}` |
 | 집계(빈 시트) | `WEB_APP_URL?action=summary` | `{"ok":true,"data":{...,"students":[]}}` |
 | 대기열 | `WEB_APP_URL?action=queue` | `{"ok":true,"data":{"count":0,"requests":[]}}` |
 
 그다음:
-1. `index.html` 접속 → 닉네임 입력 + **공유 동의 체크** → `제작 시작` → 시트 `requests`에 행이 생깁니다.
+1. `index.html` 접속 → 닉네임 입력 + **공유 동의 체크** → ② 내 이야기에서 `📝 글 먼저` 또는 `🎬 바로 영상` 선택 → 시트 `requests`에 행이 생깁니다.
 2. `admin.html` 접속 → 수강생 카드가 보입니다.
-3. `index.html`에서 `선택 플랫폼 발행 + 클립 체크` → 시트 `logs`에 행이 생기고 `admin.html`의 이번 주/누적 수가 올라갑니다.
+3. `index.html`의 ④ 완성·발행에서 채널을 체크하고 발행 버튼 클릭 → 시트 `logs`에 행이 생기고 `admin.html`의 이번 주/누적 수가 올라갑니다.
 
 > **동의(consent) 원칙:** 공유 동의를 체크하지 않으면 앱은 서버로 아무것도 보내지 않고 브라우저 `localStorage`에만 기록합니다. 서버도 `consent:true`가 아닌 요청은 거절·제외합니다.
 
@@ -93,9 +93,10 @@
 | `nickname` | 수강생 닉네임 (최대 20자) |
 | `topic` | 선택한 오늘의 주제 |
 | `story` | 내 이야기 / 대본 텍스트 |
-| `platforms` | 선택 플랫폼 (쉼표 구분: `youtube_shorts,instagram_reels,naver_clip` 등) |
+| `platforms` | 선택 플랫폼 (쉼표 구분: `naver_blog,instagram,youtube_shorts,tiktok,naver_clip` 등) |
 | `mode` | 제작 모드: `marketing` (마케팅) 또는 `affiliate` (브랜드 커넥트·제휴). 없으면 `marketing` |
 | `disclosureAuto` | 공정위 대가성 문구 자동 삽입 체크 (`TRUE`/`FALSE`, `affiliate` 모드에서만 `TRUE` 가능) |
+| `outputType` | v1.1 갈래: `text_first` (📝 글 먼저) 또는 `video_first` (🎬 바로 영상). 빈칸(기존 v1.0 행)은 `video_first`로 해석 |
 | `consent` | 공유 동의 여부 (`TRUE`만 저장) |
 | `status` | `queued` → `processing` → `done` / `error` / `published` |
 | `mp4Url` | 완성 MP4 주소 (워커가 기록) |
@@ -116,6 +117,7 @@
 | `platforms` | 해당 발행에 체크한 플랫폼 |
 | `mode` | 그 발행의 모드 (`marketing` / `affiliate`) — 코칭 보드 모드별 필터·건수 표시용 |
 | `disclosureAuto` | 공정위 대가성 문구 자동 삽입 체크 여부 |
+| `outputType` | 그 발행의 갈래 (`text_first` / `video_first`, 빈칸은 `video_first`) |
 | `consent` | `TRUE`만 저장 |
 
 집계 기준:
@@ -136,7 +138,14 @@ POST는 CORS preflight를 피하려고 `Content-Type: text/plain;charset=utf-8`�
 ```bash
 curl -s -X POST "WEB_APP_URL" \
   -H "Content-Type: text/plain;charset=utf-8" \
-  -d '{"action":"enqueue","studentId":"stu_abc123","nickname":"꽃집사장님","topic":"단골 손님이 친구를 데려오는 진짜 이유","story":"우리 가게는 매주 화요일 원두를 직접 볶아요.","platforms":["youtube_shorts","instagram_reels","naver_clip"],"mode":"marketing","disclosureAuto":false,"consent":true}'
+  -d '{"action":"enqueue","studentId":"stu_abc123","nickname":"꽃집사장님","topic":"단골 손님이 친구를 데려오는 진짜 이유","story":"우리 가게는 매주 화요일 원두를 직접 볶아요.","platforms":["naver_blog","instagram"],"mode":"marketing","disclosureAuto":false,"outputType":"text_first","consent":true}'
+```
+
+```bash
+# 바로 영상 갈래 (outputType 생략 시 video_first)
+curl -s -X POST "WEB_APP_URL" \
+  -H "Content-Type: text/plain;charset=utf-8" \
+  -d '{"action":"enqueue","studentId":"stu_abc123","nickname":"꽃집사장님","topic":"단골 손님이 친구를 데려오는 진짜 이유","story":"우리 가게는 매주 화요일 원두를 직접 볶아요.","platforms":["youtube_shorts","instagram","naver_clip"],"mode":"marketing","disclosureAuto":false,"outputType":"video_first","consent":true}'
 ```
 
 ```bash
@@ -148,19 +157,21 @@ curl -s -X POST "WEB_APP_URL" \
 
 - `mode`: `"marketing"` (기본) | `"affiliate"`
 - `disclosureAuto`: `true` | `false` ( `affiliate` 모드에서만 `true`로 저장, 그 외에는 `false` )
+- `outputType`: `"text_first"` (📝 글 먼저) | `"video_first"` (🎬 바로 영상, 기본값 · 빈칸도 `video_first`)
 
-응답: `{"ok":true,"data":{"requestId":"req_...","status":"queued","mode":"marketing","disclosureAuto":false,"createdAt":"..."}}`
+응답: `{"ok":true,"data":{"requestId":"req_...","status":"queued","mode":"marketing","disclosureAuto":false,"outputType":"text_first","createdAt":"..."}}`
 
 ### POST `log_publish`
 
 ```bash
 curl -s -X POST "WEB_APP_URL" \
   -H "Content-Type: text/plain;charset=utf-8" \
-  -d '{"action":"log_publish","logId":"log_abc123","studentId":"stu_abc123","nickname":"꽃집사장님","topic":"단골 손님이 친구를 데려오는 진짜 이유","requestId":"req_...","platforms":["youtube_shorts","naver_clip"],"mode":"marketing","disclosureAuto":false,"consent":true}'
+  -d '{"action":"log_publish","logId":"log_abc123","studentId":"stu_abc123","nickname":"꽃집사장님","topic":"단골 손님이 친구를 데려오는 진짜 이유","requestId":"req_...","platforms":["naver_blog","instagram"],"mode":"marketing","disclosureAuto":false,"outputType":"text_first","consent":true}'
 ```
 
-응답: `{"ok":true,"data":{"logId":"log_abc123","dateKey":"2026-12-23","timestamp":"..."}}`
+응답: `{"ok":true,"data":{"logId":"log_abc123","dateKey":"2026-12-23","timestamp":"...","outputType":"text_first"}}`
 같은 `logId`로 다시 보내면 새 행을 추가하지 않고 기존 결과를 돌려줍니다.
+- `outputType`: 그 발행의 갈래 (`text_first` | `video_first`, 생략 시 `video_first`)
 
 ### POST `update_status` (PC/피클 워커용)
 
@@ -172,7 +183,7 @@ curl -s -X POST "WEB_APP_URL" \
 
 - `status`: `queued` | `processing` | `done` | `error` | `published`
 - `mp4Url`·`caption`·`videoDurationSec`·`workerNote`는 보낸 필드만 갱신합니다.
-- 학생 앱은 `status`가 `done`이면 ④ 완성 클립 화면에 `caption`과 `<video>`(mp4Url)를 표시합니다.
+- 학생 앱은 `status`가 `done`이면 ④ 완성·발행 화면에 결과를 표시합니다. `outputType=video_first`는 `caption`과 `<video>`(mp4Url), `outputType=text_first`는 블로그 원고·카드뉴스 초안(무료 템플릿 생성)을 보여 줍니다.
 
 ### GET
 
@@ -209,7 +220,8 @@ py worker\compose_clip.py --video inputs\silent_9x16.mp4 --text-file inputs\scri
 
 ## 6. 개인정보·보안 메모
 
-- 수집 항목은 **닉네임·기기 ID·주제·대본·플랫폼·모드·대가성 문구 체크·발행 시각**뿐입니다. 실명·전화번호·비밀번호·계정 로그인 정보는 받지 않습니다. 앱 입력창에도 "실명·전화번호·민감정보는 적지 마세요" 안내가 있습니다. 대본(`story`)은 제작 큐를 통해 워커에 전달되므로, 대본에도 민감정보를 적지 않도록 안내해 주세요.
+- 기존 v1.0 시트에 `outputType` 컬럼이 없으면 `ensureSheet_`가 머리글을 오른쪽 끝에 자동으로 덧붙여 호환됩니다. 빈칸은 `video_first`로 해석합니다.
+- 수집 항목은 **닉네임·기기 ID·주제·대본·플랫폼·모드·대가성 문구 체크·출력 갈래(`outputType`)·발행 시각**뿐입니다. 실명·전화번호·비밀번호·계정 로그인 정보는 받지 않습니다. 앱 입력창에도 "실명·전화번호·민감정보는 적지 마세요" 안내가 있습니다. 대본(`story`)은 제작 큐를 통해 워커에 전달되므로, 대본에도 민감정보를 적지 않도록 안내해 주세요.
 - 공유 동의는 **체크박스 옵트인**이며, 해제하면 이후 기록은 서버로 전송되지 않습니다. (이미 전송된 기록은 시트에 남아 있으니 필요하면 시트에서 삭제)
 - `mode=affiliate`(브랜드 커넥트·제휴 모드)에서는 **공정위 대가성 문구 자동 삽입 체크** 여부를 `disclosureAuto`로 함께 저장합니다. 문구 삽입 자체(콘텐츠 생성)는 워커·피클 몫이고, 이 백엔드는 그 체크값을 기록·전달합니다.
 - `apoco211/clip-studio`는 공개 저장소이고 GitHub Pages 주소도 공개입니다. 따라서 `endpoint` URL을 아는 사람은 누구나 호출할 수 있습니다. **수강생 닉네임 외의 개인정보는 적지 않도록** 안내해 주세요.

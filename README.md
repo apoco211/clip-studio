@@ -1,11 +1,29 @@
-# 클립 스튜디오 (clip-studio) — v1.0 실동작 MVP
+# 콘텐츠 스튜디오 (clip-studio) — v1.1 글 먼저 ↔ 바로 영상 2갈래
 
-네이버 클립 제작·멀티 플랫폼 발행 체크를 돕는 수강생용 PWA입니다. 로그인 확장·자동 게시 없이, **0원 구조(Google Sheet + Apps Script Web App)**로 제작 요청 큐와 발행 현황을 기록합니다.
+소상공인 사장님이 오늘의 소재 하나로 **블로그 장문 원고 + 인스타 카드뉴스**를 먼저 뽑거나, **5단 대본 + 9:16 MP4 클립**을 바로 뽑을 수 있는 수강생용 PWA입니다. 로그인 확장·자동 게시 없이, **0원 구조(Google Sheet + Apps Script Web App)**로 제작 요청 큐와 발행 현황을 기록합니다.
 
 - **학생 앱**: `index.html` → https://apoco211.github.io/clip-studio/
 - **코칭 보드(대표님·박팀장님)**: `admin.html` → https://apoco211.github.io/clip-studio/admin.html
 - **0원 백엔드**: `backend/Code.gs` + 5분 세팅 가이드 `backend/README.md`
 - **합성 워커(사무실 PC)**: `worker/compose_clip.py` (edge-tts + FFmpeg 9.1)
+- 저장소·URL(`apoco211.github.io/clip-studio/`)은 v1.0 그대로 유지합니다. (브랜드명만 `콘텐츠 스튜디오`)
+
+## v1.1에서 달라진 점
+
+1. **브랜드명**: `클립 스튜디오` → **`콘텐츠 스튜디오`** (`<title>`·헤더·배너·`admin.html` 제목/헤더 통일, 버전 `v1.1`)
+2. **4단계 · 가운데 2갈래 흐름**
+   - **① 소재**: 오늘의 추천 소재 3개 (1탭 선택)
+   - **② 내 이야기**: `마케팅 ↔ 브랜드 커넥트·제휴` 모드 스위치 + 공정위 문구 자동 체크 + 사진 1장/한마디 입력 → **`어떻게 뽑을까?` 2갈래 큰 버튼**
+     - **📝 글 먼저** — 블로그 장문 원고 + 인스타 카드뉴스 초안 (④에서 `🎬 이 글로 영상도 만들기 →` 1탭 연결)
+     - **🎬 바로 영상** — 5단 대본 + 9:16 MP4 + PC FFmpeg·Edge TTS 음성 합성
+   - **③ 제작 중**: 고른 갈래에 맞춰 4단계 라벨이 동적으로 바뀝니다.
+   - **④ 완성·발행**
+     - 글 먼저: 블로그 제목·본문 미리보기 + `📋 블로그 원고 복사` + 카드뉴스 요약 + `🎬 이 글로 영상도 만들기 →`
+     - 바로 영상: 기존 9:16 MP4 미리보기 + `📋 문구 한 번에 복사` + `⬇️ 완성 MP4 저장`
+     - 하단 **채널별 발행 패널**(두 갈래 공통): **네이버 블로그**(안전 임시저장 · PC 브릿지) · **인스타**(카드/릴스 · 공식 API) · **유튜브 쇼츠**(공식 API 자동) · **틱톡**(공식 API · 심사 후) · **네이버 클립**(안전 수동 1탭) — 갈래에 따라 기본 체크가 자동으로 맞춰집니다.
+       - 글 먼저 기본: `naver_blog`, `instagram`
+       - 바로 영상 기본: `youtube_shorts`, `instagram`, `naver_clip`
+3. **백엔드 최소 확장**: `enqueue`/`log_publish`에 `outputType`(`"text_first"` | `"video_first"`) 필드 추가. 기존 v1.0 시트는 `outputType` 머리글을 오른쪽 끝에 자동으로 덧붙이고, 빈칸은 `video_first`로 해석합니다.
 
 ## 동작 흐름
 
@@ -15,12 +33,11 @@
    - `마케팅 모드` — 블로그·인스타·유튜브·클립 (브랜드 기둥 철학)
    - `브랜드 커넥트·제휴 모드` — 쇼핑커넥트 태그 / 쿠팡·스레드 댓글 링크 분리 + `공정위 대가성 문구 자동 삽입 체크`
    - 선택값은 `mode` (`"marketing"` | `"affiliate"`)와 `disclosureAuto` (`true` | `false`)로 요청에 함께 들어갑니다.
-3. **제작 시작** → `endpoint`가 설정돼 있으면 `POST { action:"enqueue", ..., mode, disclosureAuto }` 로 제작 요청을 큐(`requests`)에 넣습니다.
+3. **`📝 글 먼저` / `🎬 바로 영상` 탭** → `endpoint`가 설정돼 있으면 `POST { action:"enqueue", ..., mode, disclosureAuto, outputType }` 로 제작 요청을 큐(`requests`)에 넣습니다.
    - `endpoint`가 비어 있으면 **데모 모드**로 안내하고 로컬 저장만 합니다.
-4. **선택 플랫폼 발행 + 클립 체크** → `POST { action:"log_publish", ..., mode, disclosureAuto }` 로 발행 로그(`logs`)를 남기고, 오늘/누적 발행 수를 로컬에도 쌓습니다.
-5. **코칭 보드(`admin.html`)** → `GET ?action=summary` 로 수강생별 이번 주 발행 수 · 누적 발행 수 · 마지막 발행일 · 3일 미발행 경고 배지를 표시합니다.
-   - 상단 1줄 필터: `전체 / 마케팅 / 브랜드 커넥트·제휴` (모드별 수강생 수·이번 주 건수 표시, 선택한 모드 기준으로 카드 숫자 재계산)
-   - `endpoint`가 비어 있으면 깔끔한 샘플 데이터와 `샘플 데이터 · 서버 미연결` 배지를 보여 줍니다.
+   - 글 먼저는 이 기기에서 블로그 원고·카드뉴스 초안을 바로 만들어 ④에 보여 줍니다. (제휴 모드 + 공정위 자동 체크면 대가성 문구가 원고·카드뉴스에 자동으로 들어갑니다)
+4. **④ 완성·발행**에서 채널을 확인하고 발행 버튼 클릭 → `POST { action:"log_publish", ..., mode, disclosureAuto, outputType }` 로 발행 로그(`logs`)를 남기고, 오늘/누적 발행 수를 로컬에도 쌓습니다.
+5. **코칭 보드(`admin.html`)** → `GET ?action=summary` 로 수강생별 이번 주 발행 수 · 누적 발행 수 · 마지막 발행일 · 3일 미발행 경고 배지를 표시합니다. (v1.0 모드별 필터 `전체 / 마케팅 / 브랜드 커넥트·제휴` 그대로 유지)
 6. 사무실 PC 워커가 `GET ?action=queue` 로 요청을 받아 `worker/compose_clip.py`로 합성하고 `POST { action:"update_status", status:"done", mp4Url, caption }` 로 결과를 채웁니다.
 
 ## 설정 (한 곳)
@@ -29,7 +46,7 @@
 
 ```html
 <script>
-  window.CLIP_STUDIO_CONFIG = { endpoint: "", version: "v1.0" };
+  window.CLIP_STUDIO_CONFIG = { endpoint: "", version: "v1.1" };
 </script>
 ```
 
@@ -40,9 +57,9 @@
 
 | 경로 | 설명 |
 |---|---|
-| `index.html` | 학생 앱 v1.0 — 기존 시안 디자인(Pretendard, 4탭, 멀티 플랫폼 발행 패널) 유지 + 실동작 연결 |
-| `admin.html` | 대표님·박팀장님용 발행 현황 코칭 보드 |
-| `backend/Code.gs` | Google Sheet + Apps Script 0원 백엔드 (`enqueue` / `log_publish` / `update_status` / `summary` / `queue` / `status`) |
+| `index.html` | 학생 앱 v1.1 — Pretendard·4탭·멀티 플랫폼 발행 패널 유지 + 글 먼저 ↔ 바로 영상 2갈래 |
+| `admin.html` | 대표님·박팀장님용 발행 현황 코칭 보드 (브랜드명 `콘텐츠 스튜디오`, 모드별 필터 유지) |
+| `backend/Code.gs` | Google Sheet + Apps Script 0원 백엔드 (`enqueue` / `log_publish` / `update_status` / `summary` / `queue` / `status`, `outputType` 확장) |
 | `backend/README.md` | 5분 세팅 가이드 · API 레퍼런스 · 문제 해결 |
 | `worker/compose_clip.py` | 무음 9:16 MP4 + 대본 → edge-tts 음성 + FFmpeg `loudnorm=I=-16` 합성 스크립트 |
 
