@@ -4,10 +4,10 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#0f172a" />
-<title>클립 스튜디오 — v1.0</title>
+<title>콘텐츠 스튜디오 — v1.1</title>
 <script>
   /* ── 전원 공통 설정: 이 한 곳만 수정하면 전체 수강생 화면에 반영됩니다 ── */
-  window.CLIP_STUDIO_CONFIG = { endpoint: "", version: "v1.0" };
+  window.CLIP_STUDIO_CONFIG = { endpoint: "", version: "v1.1" };
 </script>
 <style>
   @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
@@ -106,7 +106,7 @@
     box-shadow:0 14px 30px rgba(15,23,42,.22);
   }
   .phone-mock .tag{font-size:11px;font-weight:800;background:rgba(255,255,255,.18);padding:4px 9px;border-radius:999px;align-self:flex-start}
-  .phone-mock .hook{font-size:19px;font-weight:900;line-height:1.3;letter-spacing:-.02em}
+  .phone-mock .hook{font-size:19px;font-weight:900;line-height:1.3;letter-spacing:-.02em;white-space:pre-line}
   .phone-mock .sub{font-size:12px;color:#e2e8f0;background:rgba(15,23,42,.55);padding:8px 10px;border-radius:10px}
   .copy-box{
     background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:12px;
@@ -194,31 +194,99 @@
     font-size:11px;font-weight:700;color:#475569;background:#fff;border:1px solid var(--line);
     border-radius:999px;padding:3px 8px;
   }
+
+  /* ── v1.1 콘텐츠 스튜디오: 어디서 뽑을까? 글 먼저 ↔ 바로 영상 2갈래 ── */
+  .branch-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+  .branch-title{font-size:16px;font-weight:800;letter-spacing:-.01em;margin-bottom:2px}
+  .branch-sub{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+  .branch-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .branch-btn{
+    border:2px solid var(--line);background:#fff;border-radius:16px;padding:14px 12px;font-family:inherit;
+    color:var(--ink);cursor:pointer;text-align:left;transition:.15s;min-width:0;
+    display:flex;flex-direction:column;gap:4px;
+  }
+  .branch-btn:hover{border-color:#94a3b8}
+  .branch-btn.text{border-color:#bfdbfe;background:#f8fbff}
+  .branch-btn.text:hover{border-color:var(--accent)}
+  .branch-btn.video{border-color:#bbf7d0;background:#f0fdf4}
+  .branch-btn.video:hover{border-color:var(--brand)}
+  .branch-btn .branch-emoji{font-size:22px;line-height:1}
+  .branch-btn b{font-size:16px;font-weight:800;letter-spacing:-.01em}
+  .branch-btn.text b{color:var(--accent)}
+  .branch-btn.video b{color:#15803d}
+  .branch-btn > span:last-child{font-size:11.5px;color:var(--muted);line-height:1.45;font-weight:600;word-break:keep-all;overflow-wrap:anywhere}
+  .branch-btn:active{transform:scale(.99)}
+
+  .result-card[hidden]{display:none}
+  .result-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .branch-chip{font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+  .branch-chip.video{background:var(--brand-soft);color:#166534}
+  .result-head .note{font-size:12px;color:var(--muted);font-weight:600}
+  .blog-title{
+    font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.4;background:#f8fafc;border:1px solid var(--line);
+    border-radius:12px;padding:12px;margin-bottom:12px;word-break:keep-all;overflow-wrap:anywhere;
+  }
+  .blog-body{max-height:340px;overflow-y:auto;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+  .cardnews-wrap{margin:14px 0 14px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#f8fafc}
+  .cardnews-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .cardnews-head b{font-size:13.5px;font-weight:800}
+  .cardnews-head span{font-size:11.5px;color:var(--muted);font-weight:600}
+  .cardnews-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+  .cn-card{
+    background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 10px;min-width:0;
+    display:flex;flex-direction:column;gap:6px;min-height:92px;
+  }
+  .cn-card:first-child{grid-column:1 / -1;background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;border-color:#1e3a8a}
+  .cn-card .cn-no{font-size:10.5px;font-weight:800;opacity:.7;letter-spacing:.02em}
+  .cn-card .cn-text{font-size:12.5px;font-weight:700;line-height:1.45;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+  .disclosure-note{font-size:11.5px;color:#92400e;background:var(--warn-soft);border:1px solid #fcd34d;border-radius:10px;padding:8px 10px;margin-bottom:12px;line-height:1.45}
+  .disclosure-note[hidden]{display:none}
+  .hint-line{font-size:11.5px;color:var(--muted);text-align:center;margin-top:8px;line-height:1.45}
+
+  .channel-panel{margin:0 0 12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#f8fafc}
+  .channel-head{font-size:12.5px;font-weight:800;margin-bottom:4px}
+  .channel-row{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;
+    border-bottom:1px solid #e2e8f0;cursor:pointer;
+  }
+  .channel-row:last-child{border-bottom:0;padding-bottom:0}
+  .channel-row .ch-text{display:flex;flex-direction:column;min-width:0}
+  .channel-row .ch-text b{font-size:13px;font-weight:800}
+  .channel-row .ch-text small{font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.4}
+  .channel-row .ch-text small.safe{color:var(--brand)}
+  .channel-row .ch-text small.warn{color:var(--warn)}
+  .channel-row input[type="checkbox"]{width:19px;height:19px;accent-color:var(--brand);flex:none}
+  .step-branch{
+    display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;padding:4px 9px;
+    border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-bottom:10px;
+  }
+  .step-branch.video{background:var(--brand-soft);color:#166534}
+  @media(max-width:359px){.branch-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">🎬 클립 스튜디오 <span class="badge" id="ver-badge">독립 PWA v1.0</span></div>
+    <div class="brand">🎨 콘텐츠 스튜디오 <span class="badge" id="ver-badge">독립 PWA v1.1</span></div>
     <button type="button" class="who-btn" id="who" title="닉네임·발행 현황 공유 설정 바꾸기">수강생 전용 · 0원 구조</button>
   </header>
 
   <main class="wrap">
     <section class="banner">
-      <h1>오늘의 네이버 클립, 1분이면 끝</h1>
-      <p>채팅창 수다와 완전히 분리된 전용 앱 · 뒤에서 피클·뮤즈·PC FFmpeg가 자동으로 돌아가요</p>
+      <h1>콘텐츠 스튜디오 — 오늘의 글과 클립, 1분이면 끝</h1>
+      <p>글 먼저(블로그·카드뉴스) ↔ 바로 영상(5단 대본·9:16 MP4) 2갈래 · 뒤에서 피클·뮤즈·PC FFmpeg가 자동으로 돌아가요</p>
       <div class="safe-pill">✓ 로그인 확장·uplika 미사용 · 계정 정지 위험 0%</div>
     </section>
 
     <nav class="tabs" role="tablist">
-      <button class="tab active" data-t="t1">① 주제</button>
+      <button class="tab active" data-t="t1">① 소재</button>
       <button class="tab" data-t="t2">② 내 이야기</button>
       <button class="tab" data-t="t3">③ 제작 중</button>
-      <button class="tab" data-t="t4">④ 완성 클립</button>
+      <button class="tab" data-t="t4">④ 완성·발행</button>
     </nav>
 
-    <!-- ① 오늘의 주제 -->
+    <!-- ① 오늘의 소재 -->
     <section class="panel active" id="t1">
-      <div class="sec-title">오늘의 추천 주제 3개</div>
+      <div class="sec-title">오늘의 추천 소재 3개</div>
       <div class="sec-sub">매일 07:30 자동 수집 · 하나만 탭하면 바로 다음 단계로 넘어가요</div>
 
       <article class="topic-card selected" data-topic="단골 손님이 친구를 데려오는 진짜 이유">
@@ -239,13 +307,13 @@
         <p>질문 후크로 시선 잡고 3컷으로 핵심만 보여 주는 신규 유입용 클립</p>
       </article>
 
-      <button class="btn btn-primary" onclick="go('t2')">이 주제로 진행하기 →</button>
+      <button class="btn btn-primary" onclick="go('t2')">이 소재로 진행하기 →</button>
     </section>
 
     <!-- ② 내 이야기 -->
     <section class="panel" id="t2">
       <div class="sec-title">내 가게 이야기 한 줄만 보태기</div>
-      <div class="sec-sub">선택한 주제: <b id="picked-topic">단골 손님이 친구를 데려오는 진짜 이유</b></div>
+      <div class="sec-sub">선택한 소재: <b id="picked-topic">단골 손님이 친구를 데려오는 진짜 이유</b></div>
 
       <div class="mode-switch" id="mode-switch" role="tablist" aria-label="제작 모드 선택">
         <button type="button" class="mode-btn active" data-mode="marketing" role="tab" aria-selected="true">
@@ -277,42 +345,83 @@
         <div class="photo-box" id="photo-box" onclick="togglePhoto()">📷 눌러서 가게 사진 1장 첨부 (탭하면 샘플 첨부됨)</div>
         <label class="lbl" for="my-story">손님에게 꼭 전하고 싶은 말 (30초 음성/한 줄)</label>
         <textarea id="my-story" placeholder="예: 우리 카페는 원두를 매주 화요일 직접 볶아서, 단골분이 꼭 친구 데리고 다시 오세요."></textarea>
-        <div style="height:12px"></div>
-        <button class="btn btn-green" onclick="startBuild()">🚀 제작 시작 (피클·뮤즈·FFmpeg 자동 실행)</button>
-        <button class="btn btn-ghost" onclick="go('t1')">← 주제 다시 고르기</button>
+      </div>
+
+      <div class="branch-card" id="branch-card">
+        <div class="branch-title">어떻게 뽑을까?</div>
+        <div class="branch-sub">같은 이야기로, 지금 필요한 쪽을 1탭으로 고르세요</div>
+        <div class="branch-grid">
+          <button type="button" class="branch-btn text" id="branch-text" onclick="startBuild('text_first')">
+            <span class="branch-emoji">📝</span>
+            <b>글 먼저</b>
+            <span>블로그 장문 원고 + 인스타 카드뉴스 초안<br>이 글 그대로 영상으로 이어서 만들기</span>
+          </button>
+          <button type="button" class="branch-btn video" id="branch-video" onclick="startBuild('video_first')">
+            <span class="branch-emoji">🎬</span>
+            <b>바로 영상</b>
+            <span>5단 대본 + 9:16 MP4<br>PC FFmpeg · Edge TTS 음성 합성</span>
+          </button>
+        </div>
+        <button class="btn btn-ghost" onclick="go('t1')">← 소재 다시 고르기</button>
       </div>
     </section>
 
     <!-- ③ 제작 진행 상황 -->
     <section class="panel" id="t3">
-      <div class="sec-title">자동 제작 진행 중</div>
+      <div class="sec-title" id="t3-title">자동 제작 진행 중</div>
       <div class="sec-sub">창을 닫아 두셔도 끝까지 만들어 놓고 완료 알림을 보내 드려요</div>
+      <span class="step-branch" id="t3-branch">🎬 바로 영상 갈래</span>
 
       <div class="build-status" id="build-status" role="status" hidden></div>
 
       <div class="card">
-        <div class="step-row done" id="s1"><div class="step-dot">✓</div><div class="step-text"><b>5단 대본 · 클립 문구 작성</b><span>메타 뮤즈 (무료) · 제목 30자 · 해시태그 5개 완료</span></div></div>
-        <div class="step-row done" id="s2"><div class="step-dot">✓</div><div class="step-text"><b>9:16 무음 세로 영상 생성</b><span>메타 뮤즈 · 고화질 카드·움직임 배치 완료</span></div></div>
-        <div class="step-row run" id="s3"><div class="step-dot">3</div><div class="step-text"><b>또렷한 한국어 음성·자막 합성</b><span>PC 브릿지 · FFmpeg 9.1 + Edge TTS (1.1x)</span></div></div>
-        <div class="step-row" id="s4"><div class="step-dot">4</div><div class="step-text"><b>금칙어 · 전화번호 · AI 라벨 검수</b><span>피클 자동 검수 대기</span></div></div>
+        <div class="step-row" id="s1"><div class="step-dot">1</div><div class="step-text"><b id="st1-t">…</b><span id="st1-s">…</span></div></div>
+        <div class="step-row" id="s2"><div class="step-dot">2</div><div class="step-text"><b id="st2-t">…</b><span id="st2-s">…</span></div></div>
+        <div class="step-row" id="s3"><div class="step-dot">3</div><div class="step-text"><b id="st3-t">…</b><span id="st3-s">…</span></div></div>
+        <div class="step-row" id="s4"><div class="step-dot">4</div><div class="step-text"><b id="st4-t">…</b><span id="st4-s">…</span></div></div>
         <button class="btn btn-primary" onclick="go('t4')">완성 화면 미리 보기 →</button>
       </div>
     </section>
 
-    <!-- ④ 완성 클립 -->
+    <!-- ④ 완성 · 발행 -->
     <section class="panel" id="t4">
-      <div class="sec-title">오늘의 클립 완성!</div>
-      <div class="sec-sub">영상 저장 + 문구 복사해서 네이버 앱 클립에 붙여넣고 <b>발행</b> 1탭만 누르세요</div>
+      <div class="sec-title" id="t4-title">오늘의 클립 완성!</div>
+      <div class="sec-sub" id="t4-sub">영상 저장 + 문구 복사해서 네이버 앱 클립에 붙여넣고 <b>발행</b> 1탭만 누르세요</div>
 
-      <div class="card">
+      <!-- ④-A 글 먼저 결과: 블로그 원고 + 카드뉴스 초안 -->
+      <div class="card result-card" id="result-text" hidden>
+        <div class="result-head"><span class="branch-chip">📝 글 먼저</span><span class="note">블로그 장문 원고 + 인스타 카드뉴스 초안</span></div>
+        <div class="disclosure-note" id="text-disclosure" hidden></div>
+        <label class="lbl">블로그 제목</label>
+        <div class="blog-title" id="blog-title"></div>
+        <label class="lbl">블로그 본문 미리보기</label>
+        <div class="copy-box blog-body" id="blog-body"></div>
+        <button class="btn btn-primary" onclick="copyBlog()">📋 블로그 원고 복사</button>
+
+        <div class="cardnews-wrap">
+          <div class="cardnews-head"><b>인스타 카드뉴스 초안</b><span>표지 + 핵심 카드 · 저장 유도</span></div>
+          <div class="cardnews-grid" id="card-news"></div>
+          <button class="btn btn-ghost" style="margin-top:0" onclick="copyCards()">📋 카드뉴스 문구 복사</button>
+        </div>
+
+        <button class="btn btn-green" id="make-video-btn" onclick="makeVideoFromText()">🎬 이 글로 영상도 만들기 →</button>
+        <p class="hint-line">같은 소재·이야기로 5단 대본 + 9:16 MP4를 바로 이어서 만들어요.</p>
+      </div>
+
+      <!-- ④-B 바로 영상 결과: 9:16 MP4 미리보기 + 문구 복사 -->
+      <div class="card result-card" id="result-video">
+        <div class="result-head"><span class="branch-chip video">🎬 바로 영상</span><span class="note">9:16 MP4 · 5단 대본 · 문구</span></div>
         <div class="result-grid">
           <div class="phone-mock">
             <video id="clip-video" playsinline controls preload="metadata" hidden></video>
             <span class="tag">9:16 클립 미리보기</span>
-            <div class="hook">리뷰 1,000개보다<br>진짜 추천 한 번이<br>무서운 이유</div>
-            <div class="sub">소개한 나도, 친구도 함께 받는<br>양방향 혜택 · 샘플 프리뷰</div>
+            <div class="hook" id="phone-hook">리뷰 1,000개보다
+진짜 추천 한 번이
+무서운 이유</div>
+            <div class="sub" id="phone-sub">소개한 나도, 친구도 함께 받는
+양방향 혜택 · 샘플 프리뷰</div>
           </div>
-          <div>
+          <div style="min-width:0">
             <label class="lbl">복붙용 제목 · 설명 · 해시태그</label>
             <div class="copy-box" id="copy-text">단골 손님이 친구를 데려오는 진짜 이유 | 오늘도 진심을 담는 가게 이야기
 
@@ -322,39 +431,47 @@
 #네이버클립 #소상공인마케팅 #단골손님 #가게이야기 #입소문</div>
             <button class="btn btn-primary" onclick="copyText()">📋 문구 한 번에 복사</button>
             <button class="btn btn-ghost" id="mp4-btn" onclick="openMp4()">⬇️ 완성 MP4 저장</button>
-            <div style="margin:14px 0 10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#f8fafc;">
-              <div style="font-size:12.5px;font-weight:800;margin-bottom:8px;">플랫폼별 발행 방식 (계정 정지 위험 0%)</div>
-              <label style="display:flex;align-items:center;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid #e2e8f0;gap:8px;">
-                <span><b>유튜브 쇼츠</b> · <span style="color:var(--brand);font-weight:700">공식 API 자동</span></span>
-                <input type="checkbox" class="pub-platform" data-platform="youtube_shorts" checked />
-              </label>
-              <label style="display:flex;align-items:center;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid #e2e8f0;gap:8px;">
-                <span><b>인스타 릴스</b> · <span style="color:var(--brand);font-weight:700">공식 API 자동</span> <span style="font-size:11.5px;color:var(--muted)">(비즈니스)</span></span>
-                <input type="checkbox" class="pub-platform" data-platform="instagram_reels" checked />
-              </label>
-              <label style="display:flex;align-items:center;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid #e2e8f0;gap:8px;">
-                <span><b>틱톡</b> · <span style="color:var(--muted);font-weight:700">공식 API</span> <span style="font-size:11.5px;color:var(--muted)">(심사 후)</span></span>
-                <input type="checkbox" class="pub-platform" data-platform="tiktok" />
-              </label>
-              <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;padding:6px 0 0;gap:8px;">
-                <span><b>네이버 클립</b> · <span style="color:var(--warn);font-weight:700">안전 수동 1탭</span></span>
-                <span style="font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--warn-soft);color:#92400e;">비번 저장 0%</span>
-              </div>
-            </div>
-            <button class="btn btn-green" style="margin-top:4px" id="pub-btn" onclick="markPub()">🚀 선택 플랫폼 발행 + 클립 체크</button>
-            <div class="local-stats" id="local-stats">오늘 발행 <b>0</b>건 · 누적 <b>0</b>건 <span>(이 기기 기록)</span></div>
           </div>
         </div>
       </div>
+
+      <!-- ④-C 채널별 발행 패널 (두 갈래 공통 · 갈래에 따라 기본 체크 자동) -->
+      <div class="card" id="publish-card">
+        <div class="channel-panel" id="channel-panel">
+          <div class="channel-head">채널별 발행 방식 (계정 정지 위험 0%)</div>
+          <label class="channel-row">
+            <span class="ch-text"><b>네이버 블로그</b><small class="safe">안전 임시저장 · PC 브릿지</small></span>
+            <input type="checkbox" class="pub-platform" data-platform="naver_blog" />
+          </label>
+          <label class="channel-row">
+            <span class="ch-text"><b>인스타</b><small class="safe">카드/릴스 · 공식 API</small></span>
+            <input type="checkbox" class="pub-platform" data-platform="instagram" />
+          </label>
+          <label class="channel-row">
+            <span class="ch-text"><b>유튜브 쇼츠</b><small class="safe">공식 API 자동</small></span>
+            <input type="checkbox" class="pub-platform" data-platform="youtube_shorts" />
+          </label>
+          <label class="channel-row">
+            <span class="ch-text"><b>틱톡</b><small>공식 API · 심사 후</small></span>
+            <input type="checkbox" class="pub-platform" data-platform="tiktok" />
+          </label>
+          <label class="channel-row">
+            <span class="ch-text"><b>네이버 클립</b><small class="warn">안전 수동 1탭 · 비번 저장 0%</small></span>
+            <input type="checkbox" class="pub-platform" data-platform="naver_clip" />
+          </label>
+        </div>
+        <button class="btn btn-green" id="pub-btn" onclick="markPub()">🚀 선택 플랫폼 발행 + 클립 체크</button>
+        <div class="local-stats" id="local-stats">오늘 발행 <b>0</b>건 · 누적 <b>0</b>건 <span>(이 기기 기록)</span></div>
+      </div>
     </section>
 
-    <div class="foot-note">클립 스튜디오 v1.0 · 개인 업무보드와 완전 분리 · <a class="coach-link" href="admin.html">코칭 보드 →</a></div>
+    <div class="foot-note">콘텐츠 스튜디오 v1.1 · 개인 업무보드와 완전 분리 · <a class="coach-link" href="admin.html">코칭 보드 →</a></div>
   </main>
 
   <!-- 최초 1회 수강생 정보 · 발행 현황 코칭 보드 공유 동의(옵트인) -->
   <div class="modal-backdrop" id="profile-modal" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="profile-title">
-      <div class="modal-icon">🎬</div>
+      <div class="modal-icon">🎨</div>
       <h2 id="profile-title">수강생 정보를 알려 주세요</h2>
       <p class="modal-sub">처음 한 번만 입력하면 다음부터 기억해요.</p>
       <label class="lbl" for="nickname-input">수강생 닉네임</label>
@@ -376,7 +493,7 @@
   <div class="toast" id="toast">복사됐어요!</div>
 
 <script>
-  /* ── v1.0 실동작 로직: 닉네임·옵트인 프로필 / 제작 큐 enqueue / 발행 로그 log_publish ── */
+  /* ── v1.1 실동작 로직: 닉네임·옵트인 프로필 / 글 먼저 ↔ 바로 영상 2갈래 / 제작 큐 enqueue / 발행 로그 log_publish ── */
   var CFG = window.CLIP_STUDIO_CONFIG || {};
   var PROFILE_KEY = 'clip_studio_profile_v1';
   var BUILD_KEY = 'clip_studio_build_v1';
@@ -384,13 +501,21 @@
   var LOGS_KEY = 'clip_studio_logs_v1';
   var UI_KEY = 'clip_studio_ui_v1';
   var MODE_LABELS = { marketing: '마케팅 모드', affiliate: '브랜드 커넥트·제휴 모드' };
+  var OUTPUT_LABELS = { text_first: '📝 글 먼저', video_first: '🎬 바로 영상' };
+  var PLATFORM_DEFAULTS = {
+    text_first: ['naver_blog', 'instagram'],
+    video_first: ['youtube_shorts', 'instagram', 'naver_clip']
+  };
+  var DISCLOSURE_LINE = '이 게시물은 제휴 활동으로 일정액의 수수료를 받을 수 있습니다.';
   var DEFAULT_COPY_TEXT = '';
-  var state = { profile: null, build: null, pollTimer: null, pollTries: 0, profileMode: 'first', mode: 'marketing' };
+  var DEFAULT_HOOK_TEXT = '';
+  var DEFAULT_SUB_TEXT = '';
+  var state = { profile: null, build: null, pollTimer: null, pollTries: 0, profileMode: 'first', mode: 'marketing', outputType: 'video_first', textResult: null };
 
   var tabs = document.querySelectorAll('.tab');
   var panels = document.querySelectorAll('.panel');
 
-  function configVersion(){ return String(CFG.version || 'v1.0'); }
+  function configVersion(){ return String(CFG.version || 'v1.1'); }
   function getEndpoint(){ return String(CFG.endpoint || '').trim(); }
   function pad2(n){ return (n < 10 ? '0' : '') + n; }
 
@@ -595,9 +720,22 @@
   }
 
   /* ── 주제 · 플랫폼 선택 ── */
+  function normalizeOutputType(v){ return v === 'text_first' ? 'text_first' : 'video_first'; }
+  function getBuildOutputType(build){
+    return normalizeOutputType((build && build.outputType) || state.outputType);
+  }
   function getSelectedTopic(){
     var el = document.querySelector('.topic-card.selected');
     return el ? String(el.getAttribute('data-topic') || '') : '';
+  }
+  function applyDefaultPlatforms(outputType){
+    var ot = normalizeOutputType(outputType);
+    var want = PLATFORM_DEFAULTS[ot];
+    var boxes = document.querySelectorAll('.pub-platform');
+    for(var i = 0; i < boxes.length; i++){
+      var key = boxes[i].getAttribute('data-platform');
+      boxes[i].checked = want.indexOf(key) !== -1;
+    }
   }
   function getSelectedPlatforms(){
     var out = [];
@@ -608,11 +746,169 @@
         if(key && out.indexOf(key) === -1) out.push(key);
       }
     }
-    if(out.indexOf('naver_clip') === -1) out.push('naver_clip');
     return out;
   }
 
-  /* ── 제작 진행 표시 ── */
+  /* ── v1.1 글 먼저: 블로그 장문 원고 + 인스타 카드뉴스 초안 (무료 템플릿 생성) ── */
+  var TOPIC_GUIDES = {
+    '단골 손님이 친구를 데려오는 진짜 이유': {
+      blogTitle: '리뷰 1,000개보다 강한 한마디 — 단골이 친구를 데려오는 진짜 이유',
+      hook: '리뷰 1,000개보다\n진짜 추천 한 번이\n무서운 이유',
+      sub: '소개한 나도, 친구도 함께 받는\n양방향 혜택',
+      intro: '리뷰 1,000개보다 진짜 추천 한 번이 더 무섭습니다. 광고를 보고 처음 오는 손님은 반신반의하지만, 단골이 데려온 친구는 문을 열기 전부터 마음이 열려 있어요.',
+      body: [
+        { h: '1. 할인 쿠폰보다 강한 건 “아는 사람의 한마디”', p: '쿠폰은 한 번 쓰고 잊히지만, “여기 진짜 괜찮아”라는 한마디는 오래 남습니다. 친구가 데려온 손님은 가격보다 먼저 우리 가게의 태도와 분위기를 봅니다.' },
+        { h: '2. 소개해 준 단골이 자랑스러워지는 구조', p: '소개해 준 분이 “내가 좋아하는 가게야”라고 말할 수 있게 해 주세요. 소개받은 분에게만 조용히 작은 고마움을 건네면, 억지 이벤트 없이도 소개가 이어집니다.' },
+        { h: '3. 손님이 한 문장으로 말할 수 있는 ‘우리 가게 한 가지’', p: '“저 가게는 이게 진짜 좋아”라고 말할 수 있는 한 가지를 꼭 정해 주세요. 그 한 가지가 다음 소개의 이유가 됩니다.' }
+      ],
+      close: '리뷰 숫자를 늘리기보다, 소개하는 단골의 말에 힘을 실어 주세요. 그게 가게가 오래 문을 여는 가장 빠른 길입니다.',
+      cards: [
+        '리뷰 1,000개보다\n진짜 추천 한 번이\n무서운 이유',
+        '할인 쿠폰은\n한 번 쓰고 잊히지만\n“여기 진짜 괜찮아”는\n오래 남아요',
+        '소개해 준 단골이\n자랑스러워지게\n작은 고마움 한 가지',
+        '손님이 한 문장으로\n말할 수 있는\n우리 가게의 ‘한 가지’',
+        '저장해 두고\n다음에 소개할 친구에게\n보여 주세요'
+      ],
+      tags: ['#네이버블로그', '#소상공인마케팅', '#단골손님', '#가게이야기', '#입소문']
+    },
+    '사장님이 절대 포기 안 하는 우리 가게 한 가지': {
+      blogTitle: '사장님이 절대 포기 안 하는 우리 가게 한 가지',
+      hook: '사장님이 절대\n포기 안 하는\n우리 가게 한 가지',
+      sub: '손님에게 정말 주고 싶은\n자부심 한 가지',
+      intro: '가게마다 사장님이 절대 포기하지 않는 한 가지가 있습니다. 그게 우리 가게가 손님에게 주고 싶은 것이고, 이야기의 시작입니다.',
+      body: [
+        { h: '1. 왜 그 한 가지를 고집하는지', p: '남들이 더 싸게, 더 빠르게 해도 우리가 그 한 가지를 놓지 않는 이유가 있습니다. 그 이유를 솔직하게 들려주는 것이 가장 강한 콘텐츠가 됩니다.' },
+        { h: '2. 손님이 알아차리는 순간', p: '좋은 것은 설명하지 않아도 손님이 먼저 알아봅니다. 재료, 손길, 시간 — 우리가 쓴 정성을 손님이 한 번에 느낄 수 있는 장면을 하나 골라 보여 주세요.' },
+        { h: '3. 사진 한 장이 이야기가 되는 법', p: '가게 사진 한 장에 그 한 가지가 담기면, 글이 필요 없을 만큼 설명이 쉬워집니다. 오늘 찍은 사진 한 장부터 시작해 보세요.' }
+      ],
+      close: '“우리는 이 한 가지는 진짜입니다.” 그 자신감이 손님에게 가장 먼저 전해집니다.',
+      cards: [
+        '사장님이 절대\n포기 안 하는\n우리 가게 한 가지',
+        '남들이 더 싸게 해도\n우리가 놓지 않는\n이유가 있어요',
+        '좋은 건 설명하지 않아도\n손님이 먼저\n알아봅니다',
+        '사진 한 장에\n그 한 가지가 담기면\n이야기가 됩니다',
+        '우리는 이 한 가지는\n진짜입니다'
+      ],
+      tags: ['#네이버블로그', '#소상공인', '#가게이야기', '#자부심', '#사장님일기']
+    },
+    '처음 오신 분들이 가장 많이 놀라는 포인트': {
+      blogTitle: '처음 오신 분들이 가장 많이 놀라는 포인트 3가지',
+      hook: '처음 오신 분들이\n가장 많이 놀라는\n포인트 3가지',
+      sub: '질문 후크로 시선 잡고\n3컷으로 핵심만',
+      intro: '처음 오시는 분들이 가장 많이 놀라는 순간이 있습니다. 그 순간을 먼저 알려 주면, 새 손님은 안심하고 문을 엽니다.',
+      body: [
+        { h: '1. 첫인상에서 놀라는 포인트', p: '문을 열자마자 느끼는 분위기와 환대가 첫 번째 놀라움입니다. 손님이 “어? 여기 괜찮네”라고 생각하는 그 순간을 구체적으로 적어 보세요.' },
+        { h: '2. 주문·이용에서 놀라는 포인트', p: '설명이 필요 없을 만큼 친절한 안내, 생각지 못한 작은 배려가 두 번째 놀라움입니다. 손님이 “이런 건 처음 봐요”라고 말한 적 있는 것을 떠올려 보세요.' },
+        { h: '3. 나올 때 다시 한번 놀라는 포인트', p: '나가는 길에 남는 한마디나 작은 선물이 세 번째 놀라움입니다. 그 한 가지가 기억에 남아 다시 찾아오게 만듭니다.' }
+      ],
+      close: '처음 오는 손님은 작은 놀라움 하나를 기억하고 다시 찾아옵니다. 그 한 가지를 오늘의 글로 남겨 보세요.',
+      cards: [
+        '처음 오신 분들이\n가장 많이 놀라는\n포인트 3가지',
+        '첫인상에서\n“어? 여기 괜찮네”\n싶은 순간',
+        '설명이 필요 없는\n작은 배려 한 가지',
+        '나가는 길에 남는\n한마디가\n다시 찾게 해요',
+        '저장해 두고\n처음 오는 손님께\n보여 주세요'
+      ],
+      tags: ['#네이버블로그', '#소상공인', '#가게이야기', '#신규손님', '#가게소개']
+    }
+  };
+  function makeGenericGuide(topic){
+    var t = topic || '오늘의 가게 이야기';
+    return {
+      blogTitle: t,
+      hook: t,
+      sub: '오늘도 진심을 담는\n가게 이야기',
+      intro: '“' + t + '” — 이 주제로 오늘 우리 가게 이야기를 시작해 봅니다.',
+      body: [
+        { h: '1. 왜 이 이야기를 꺼내게 됐나요', p: '손님이 묻기 전에 먼저 들려주고 싶은 이유를 솔직하게 적어 보세요. 그 솔직함이 글의 힘이 됩니다.' },
+        { h: '2. 우리 가게만의 방식', p: '다른 곳과 다른 우리만의 고집과 방식이 무엇인지 구체적으로 담아 주세요.' },
+        { h: '3. 손님이 기억할 한 장면', p: '손님이 한 번이라도 놀라거나 웃었던 장면이 있다면, 그 순간을 함께 적어 보세요.' }
+      ],
+      close: '작은 이야기도 꾸준히 쌓이면 우리 가게만의 콘텐츠가 됩니다.',
+      cards: [t, '우리 가게만의\n방식', '손님이 기억하는\n한 장면', '저장해 두고\n다음에 다시 보세요'],
+      tags: ['#네이버블로그', '#소상공인', '#가게이야기', '#일상기록']
+    };
+  }
+  function getGuide(topic){
+    return TOPIC_GUIDES[topic] || makeGenericGuide(topic);
+  }
+  function buildTextResult(build){
+    var topic = (build && build.topic) || getSelectedTopic();
+    var story = String((build && build.story) || '').trim();
+    var guide = getGuide(topic);
+    var disclosure = !!(build && build.mode === 'affiliate' && build.disclosureAuto);
+    var lines = [];
+    if(disclosure){ lines.push(DISCLOSURE_LINE); lines.push(''); }
+    lines.push(topic);
+    lines.push('');
+    lines.push(guide.intro);
+    if(story){ lines.push(''); lines.push('“' + story + '”'); }
+    for(var i = 0; i < guide.body.length; i++){
+      lines.push('');
+      lines.push(guide.body[i].h);
+      lines.push(guide.body[i].p);
+    }
+    lines.push('');
+    lines.push(guide.close);
+    lines.push('');
+    lines.push(guide.tags.join(' '));
+    return { title: guide.blogTitle, body: lines.join('\n'), cards: guide.cards.slice(), tags: guide.tags.slice(), disclosure: disclosure };
+  }
+  function cardsAsText(res){
+    var out = [];
+    for(var i = 0; i < res.cards.length; i++){
+      out.push((i === 0 ? '[표지] ' : '[' + i + '] ') + res.cards[i].replace(/\n/g, ' / '));
+    }
+    if(res.disclosure){ out.push(''); out.push(DISCLOSURE_LINE); }
+    return out.join('\n\n');
+  }
+  function composeVideoCaption(build){
+    var guide = getGuide((build && build.topic) || '');
+    var lines = [];
+    lines.push(guide.blogTitle + ' | 오늘도 진심을 담는 가게 이야기');
+    lines.push('');
+    lines.push(guide.intro);
+    if(build && String(build.story || '').trim()){ lines.push(String(build.story).trim()); }
+    if(build && build.mode === 'affiliate' && build.disclosureAuto){ lines.push(''); lines.push(DISCLOSURE_LINE); }
+    lines.push('');
+    lines.push(guide.tags.join(' '));
+    return lines.join('\n');
+  }
+
+  /* ── 제작 진행 표시 (갈래별 단계 라벨 동적 전환) ── */
+  var STEP_LABELS = {
+    text_first: [
+      ['블로그 장문 원고 작성', '메타 뮤즈 (무료) · 제목 · 소제목 3개 · 본문'],
+      ['인스타 카드뉴스 초안 생성', '표지 + 핵심 카드 + 저장 유도 문구'],
+      ['공정위 문구 · 금칙어 검수', '피클 자동 검수 (전화번호 · 금칙어 · 대가성 문구)'],
+      ['발행 준비 완료', '네이버 블로그 · 인스타 채널 체크 준비']
+    ],
+    video_first: [
+      ['5단 대본 · 클립 문구 작성', '메타 뮤즈 (무료) · 제목 30자 · 해시태그 5개 완료'],
+      ['9:16 무음 세로 영상 생성', '메타 뮤즈 · 고화질 카드·움직임 배치 완료'],
+      ['또렷한 한국어 음성·자막 합성', 'PC 브릿지 · FFmpeg 9.1 + Edge TTS (1.1x)'],
+      ['금칙어 · 전화번호 · AI 라벨 검수', '피클 자동 검수 대기']
+    ]
+  };
+  function applyStepLabels(outputType){
+    var ot = normalizeOutputType(outputType);
+    var list = STEP_LABELS[ot];
+    for(var i = 0; i < list.length; i++){
+      var tEl = document.getElementById('st' + (i + 1) + '-t');
+      var sEl = document.getElementById('st' + (i + 1) + '-s');
+      if(tEl) tEl.textContent = list[i][0];
+      if(sEl) sEl.textContent = list[i][1];
+    }
+    var title = document.getElementById('t3-title');
+    var sub = document.getElementById('t3-sub');
+    var chip = document.getElementById('t3-branch');
+    if(title) title.textContent = ot === 'text_first' ? '블로그 원고 · 카드뉴스 작성 중' : '영상 자동 제작 진행 중';
+    if(sub) sub.textContent = '창을 닫아 두셔도 끝까지 만들어 놓고 완료 알림을 보내 드려요 · ' + (ot === 'text_first' ? '글 먼저 갈래' : '바로 영상 갈래');
+    if(chip){
+      chip.textContent = OUTPUT_LABELS[ot] + ' 갈래';
+      chip.className = 'step-branch' + (ot === 'text_first' ? '' : ' video');
+    }
+  }
   function setStep(id, cls, dotText){
     var row = document.getElementById(id);
     if(!row) return;
@@ -620,11 +916,13 @@
     var dot = row.querySelector('.step-dot');
     if(dot) dot.textContent = dotText;
   }
-  function renderSteps(status){
+  function renderSteps(status, outputType){
+    var ot = normalizeOutputType(outputType || state.outputType);
+    applyStepLabels(ot);
     if(status === 'done' || status === 'published'){
       setStep('s1','done','✓'); setStep('s2','done','✓'); setStep('s3','done','✓'); setStep('s4','done','✓');
     } else if(status === 'processing'){
-      setStep('s1','done','✓'); setStep('s2','done','✓'); setStep('s3','run','3'); setStep('s4','','4');
+      setStep('s1','done','✓'); setStep('s2','run','2'); setStep('s3','','3'); setStep('s4','','4');
     } else if(status === 'queued'){
       setStep('s1','run','1'); setStep('s2','','2'); setStep('s3','','3'); setStep('s4','','4');
     } else if(status === 'demo'){
@@ -659,6 +957,10 @@
   function resetPublishPanel(){
     var copy = document.getElementById('copy-text');
     if(copy) copy.textContent = DEFAULT_COPY_TEXT;
+    var hook = document.getElementById('phone-hook');
+    if(hook) hook.textContent = DEFAULT_HOOK_TEXT;
+    var sub = document.getElementById('phone-sub');
+    if(sub) sub.textContent = DEFAULT_SUB_TEXT;
     var mock = document.querySelector('.phone-mock');
     if(mock) mock.classList.remove('has-video');
     var video = document.getElementById('clip-video');
@@ -669,13 +971,17 @@
     }
     var mp4 = document.getElementById('mp4-btn');
     if(mp4) mp4.textContent = '⬇️ 완성 MP4 저장';
-    var btn = document.getElementById('pub-btn');
-    if(btn){ btn.disabled = false; btn.textContent = '🚀 선택 플랫폼 발행 + 클립 체크'; btn.style.background = ''; }
+    renderPublishButton();
   }
 
   function applyPreview(build){
     if(!build) return;
     if(build.caption){ document.getElementById('copy-text').textContent = build.caption; }
+    var guide = getGuide(build.topic || '');
+    var hookEl = document.getElementById('phone-hook');
+    var subEl = document.getElementById('phone-sub');
+    if(hookEl && guide.hook) hookEl.textContent = guide.hook;
+    if(subEl && guide.sub) subEl.textContent = guide.sub;
     var video = document.getElementById('clip-video');
     var mock = document.querySelector('.phone-mock');
     if(build.mp4Url){
@@ -690,9 +996,60 @@
     mp4.textContent = build.mp4Url ? '⬇️ 완성 MP4 열기' : '⬇️ 완성 MP4 저장';
   }
 
+  function renderTextResult(build){
+    var res = buildTextResult(build);
+    state.textResult = res;
+    var titleEl = document.getElementById('blog-title');
+    var bodyEl = document.getElementById('blog-body');
+    var cardsEl = document.getElementById('card-news');
+    var discEl = document.getElementById('text-disclosure');
+    if(titleEl) titleEl.textContent = res.title;
+    if(bodyEl) bodyEl.textContent = res.body;
+    if(discEl){
+      discEl.hidden = !res.disclosure;
+      discEl.textContent = res.disclosure ? ('공정위 대가성 문구가 원고·카드뉴스에 자동으로 들어갔어요 — ' + DISCLOSURE_LINE) : '';
+    }
+    if(cardsEl){
+      cardsEl.innerHTML = '';
+      for(var i = 0; i < res.cards.length; i++){
+        var card = document.createElement('div');
+        card.className = 'cn-card';
+        var no = document.createElement('span');
+        no.className = 'cn-no';
+        no.textContent = i === 0 ? '표지' : 'CARD ' + (i + 1);
+        var tx = document.createElement('span');
+        tx.className = 'cn-text';
+        tx.textContent = res.cards[i];
+        card.appendChild(no);
+        card.appendChild(tx);
+        cardsEl.appendChild(card);
+      }
+    }
+  }
+
+  function renderResult(build){
+    var b = build || state.build;
+    var ot = getBuildOutputType(b);
+    var isText = ot === 'text_first';
+    var rt = document.getElementById('result-text');
+    var rv = document.getElementById('result-video');
+    if(rt) rt.hidden = !isText;
+    if(rv) rv.hidden = isText;
+    var title = document.getElementById('t4-title');
+    var sub = document.getElementById('t4-sub');
+    if(title) title.textContent = isText ? '오늘의 블로그 원고 완성!' : '오늘의 클립 완성!';
+    if(sub) sub.innerHTML = isText
+      ? '블로그 원고 복사 + 카드뉴스 초안으로 <b>네이버 블로그·인스타</b>에 바로 붙여넣으세요'
+      : '영상 저장 + 문구 복사해서 네이버 앱 클립에 붙여넣고 <b>발행</b> 1탭만 누르세요';
+    if(isText) renderTextResult(b); else applyPreview(b);
+    renderPublishButton();
+  }
+
   function applyStatusToBuild(req){
     var b = state.build;
     if(!b || !req) return;
+    var ot = getBuildOutputType(b);
+    var isText = ot === 'text_first';
     b.status = req.status || b.status;
     if(req.mp4Url) b.mp4Url = req.mp4Url;
     if(req.caption) b.caption = req.caption;
@@ -701,13 +1058,19 @@
     b.error = '';
     saveJSON(BUILD_KEY, b);
     saveBuildHistory(b);
-    renderSteps(b.status);
+    renderSteps(b.status, ot);
     if(b.status === 'done' || b.status === 'published'){
-      showBuildStatus('완성됐어요! ④ 완성 클립에서 영상과 문구를 확인하세요.' + (b.mp4Url ? ' (MP4 준비 완료)' : ''), 'ok');
-      applyPreview(b);
-      toast('클립 제작 완료! ④ 완성 클립을 확인해 보세요');
+      if(isText){
+        showBuildStatus('완성됐어요! ④ 완성·발행에서 블로그 원고와 카드뉴스를 확인하세요.', 'ok');
+        renderResult(b);
+        toast('원고 완성! ④ 완성·발행을 확인해 보세요');
+      } else {
+        showBuildStatus('완성됐어요! ④ 완성·발행에서 영상과 문구를 확인하세요.' + (b.mp4Url ? ' (MP4 준비 완료)' : ''), 'ok');
+        applyPreview(b);
+        toast('클립 제작 완료! ④ 완성·발행을 확인해 보세요');
+      }
     } else if(b.status === 'processing'){
-      showBuildStatus('PC가 영상과 음성을 합성하고 있어요… (요청번호 ' + (b.requestId || '-') + ')', 'ok');
+      showBuildStatus(isText ? '블로그 원고와 카드뉴스 초안을 만들고 있어요… (요청번호 ' + (b.requestId || '-') + ')' : 'PC가 영상과 음성을 합성하고 있어요… (요청번호 ' + (b.requestId || '-') + ')', 'ok');
     } else if(b.status === 'error'){
       showBuildStatus('제작 중 문제가 생겼어요' + (b.workerNote ? ': ' + b.workerNote : '') + ' · ② 내 이야기에서 다시 요청해 주세요.', 'err');
     } else {
@@ -741,7 +1104,7 @@
     tick();
   }
 
-  function startBuild(){
+  function startBuild(outputType, opts){
     if(!state.profile){ openProfileModal('first'); return; }
     var storyEl = document.getElementById('my-story');
     var story = String(storyEl.value || '').trim();
@@ -751,6 +1114,9 @@
       return;
     }
     if(state.pollTimer){ clearTimeout(state.pollTimer); state.pollTimer = null; }
+    var ot = normalizeOutputType(outputType);
+    state.outputType = ot;
+    applyDefaultPlatforms(ot);
     var profile = state.profile;
     var build = {
       localId: makeId('loc'),
@@ -762,6 +1128,8 @@
       platforms: getSelectedPlatforms(),
       mode: getSelectedMode(),
       disclosureAuto: getDisclosureAuto(),
+      outputType: ot,
+      fromText: !!(opts && opts.fromText),
       consent: !!profile.consent,
       createdAt: new Date().toISOString(),
       status: 'local',
@@ -774,39 +1142,39 @@
       logSynced: false,
       error: ''
     };
+    build.caption = composeVideoCaption(build);
     state.build = build;
     saveBuildHistory(build);
     saveJSON(BUILD_KEY, build);
     resetPublishPanel();
     go('t3');
+    renderSteps('queued', ot);
+
+    function finishDemo(){
+      if(!state.build || state.build.localId !== build.localId) return;
+      build.status = 'demo';
+      saveJSON(BUILD_KEY, build); saveBuildHistory(build);
+      renderSteps('done', ot);
+      showBuildStatus(ot === 'text_first' ? '데모 원고가 완성됐어요! ④ 완성·발행에서 블로그 원고와 카드뉴스를 확인하세요.' : '데모 클립이 완성됐어요! ④ 완성·발행에서 확인하세요.', 'ok');
+      renderResult(build);
+      toast(ot === 'text_first' ? '원고 완성! ④ 완성·발행을 확인해 보세요' : '클립 제작 완료! ④ 완성·발행을 확인해 보세요');
+    }
 
     if(!getEndpoint()){
-      renderSteps('demo');
+      renderSteps('demo', ot);
       showBuildStatus('데모 모드 — 서버가 연결되지 않아 이 기기에만 저장됐어요. (endpoint 연결 후 실제 제작 대기열로 전송돼요)', 'warn');
-      setTimeout(function(){
-        if(!state.build || state.build.localId !== build.localId) return;
-        build.status = 'demo';
-        saveJSON(BUILD_KEY, build); saveBuildHistory(build);
-        renderSteps('done');
-        toast('데모 미리보기 완료! ④ 완성 클립을 확인해 보세요');
-      }, 900);
+      setTimeout(finishDemo, 900);
       return;
     }
 
     if(!profile.consent){
-      renderSteps('demo');
+      renderSteps('demo', ot);
       showBuildStatus('공유 미동의 — 서버로 보내지 않고 이 기기에만 저장했어요.', 'warn');
-      setTimeout(function(){
-        if(!state.build || state.build.localId !== build.localId) return;
-        build.status = 'demo';
-        saveJSON(BUILD_KEY, build); saveBuildHistory(build);
-        renderSteps('done');
-        toast('데모 미리보기 완료! ④ 완성 클립을 확인해 보세요');
-      }, 900);
+      setTimeout(finishDemo, 900);
       return;
     }
 
-    renderSteps('queued');
+    renderSteps('queued', ot);
     showBuildStatus('제작 요청을 보내는 중…', '');
     apiPost({
       action: 'enqueue',
@@ -817,6 +1185,7 @@
       platforms: build.platforms,
       mode: build.mode,
       disclosureAuto: build.disclosureAuto,
+      outputType: build.outputType,
       consent: true
     }).then(function(res){
       if(!state.build || state.build.localId !== build.localId) return;
@@ -826,7 +1195,7 @@
       build.synced = true;
       build.error = '';
       saveJSON(BUILD_KEY, build); saveBuildHistory(build);
-      renderSteps(build.status);
+      renderSteps(build.status, ot);
       showBuildStatus('제작 대기열에 접수됐어요 · 요청번호 ' + (build.requestId || '-') + ' (완료되면 이 화면에 자동 표시돼요)', 'ok');
       toast('제작 요청 접수 완료!');
       pollStatus(build);
@@ -836,10 +1205,18 @@
       build.status = 'local';
       build.error = (err && err.message) || '전송 실패';
       saveJSON(BUILD_KEY, build); saveBuildHistory(build);
-      renderSteps('error');
+      renderSteps('error', ot);
       showBuildStatus('서버로 보내지 못해 이 기기에만 저장했어요. (' + build.error + ') ② 내 이야기에서 다시 시도할 수 있어요.', 'err');
       toast('서버 연결 실패 — 이 기기에만 저장했어요');
     });
+  }
+
+  /* ── 글 먼저 ④ → 이 글로 영상도 만들기 (1탭으로 바로 영상 갈래 시작) ── */
+  function makeVideoFromText(){
+    if(!state.build){ toast('먼저 글을 만들어 주세요'); return; }
+    var storyEl = document.getElementById('my-story');
+    if(!String(storyEl.value || '').trim() && state.build.story){ storyEl.value = state.build.story; }
+    startBuild('video_first', { fromText: true });
   }
 
   /* ── 발행 로그(로컬 누적 + 서버 전송) ── */
@@ -871,10 +1248,14 @@
   function renderPublishButton(){
     var b = state.build;
     var btn = document.getElementById('pub-btn');
-    if(!b || !btn) return;
+    if(!btn) return;
+    var isText = getBuildOutputType(b) === 'text_first';
+    var idle = isText ? '🚀 선택 채널 발행 체크' : '🚀 선택 플랫폼 발행 + 클립 체크';
+    var done = isText ? '🎉 오늘의 글 발행 완료!' : '🎉 오늘의 클립 발행 완료!';
+    if(!b){ btn.disabled = false; btn.textContent = idle; btn.style.background = ''; return; }
     if(b.published){
       btn.disabled = true;
-      btn.textContent = '🎉 오늘의 클립 발행 완료!';
+      btn.textContent = done;
       btn.style.background = '#0f766e';
     } else if(b.publishedLocal && !b.logSynced){
       btn.disabled = false;
@@ -882,7 +1263,7 @@
       btn.style.background = '#d97706';
     } else {
       btn.disabled = false;
-      btn.textContent = '🚀 선택 플랫폼 발행 + 클립 체크';
+      btn.textContent = idle;
       btn.style.background = '';
     }
   }
@@ -896,20 +1277,23 @@
       b = {
         localId: makeId('loc'), requestId: '', studentId: profile.studentId, nickname: profile.nickname,
         topic: getSelectedTopic(), story: String(document.getElementById('my-story').value || '').trim(),
-        platforms: getSelectedPlatforms(), mode: mode, disclosureAuto: disclosureAuto, consent: !!profile.consent,
+        platforms: getSelectedPlatforms(), mode: mode, disclosureAuto: disclosureAuto, outputType: state.outputType,
+        fromText: false, consent: !!profile.consent,
         createdAt: new Date().toISOString(), status: 'local', synced: false,
         mp4Url: '', caption: '', logId: '', published: false, publishedLocal: false, logSynced: false, error: ''
       };
       state.build = b;
       saveJSON(BUILD_KEY, b); saveBuildHistory(b);
     }
-    if(b.published){ toast('이미 오늘의 클립 발행 기록이 저장됐어요'); return; }
+    if(b.published){ toast('이미 오늘의 발행 기록이 저장됐어요'); return; }
 
     var platforms = getSelectedPlatforms();
+    var outputType = getBuildOutputType(b);
     b.platforms = platforms;
     b.nickname = profile.nickname;
     b.mode = mode;
     b.disclosureAuto = disclosureAuto;
+    b.outputType = outputType;
     if(!b.logId) b.logId = makeId('log');
     var now = new Date();
     var dateKey = kstDateKey(now);
@@ -921,6 +1305,7 @@
       platforms: platforms,
       mode: mode,
       disclosureAuto: disclosureAuto,
+      outputType: outputType,
       requestId: b.requestId || '',
       nickname: profile.nickname,
       studentId: profile.studentId
@@ -955,6 +1340,7 @@
       platforms: platforms,
       mode: mode,
       disclosureAuto: disclosureAuto,
+      outputType: outputType,
       consent: true
     }).then(function(res){
       b.published = true;
@@ -963,7 +1349,7 @@
       saveJSON(BUILD_KEY, b); saveBuildHistory(b);
       renderPublishButton();
       renderLocalStats();
-      toast('오늘의 클립 발행 완료! 코칭 보드에 반영됐어요');
+      toast(outputType === 'text_first' ? '오늘의 글 발행 완료! 코칭 보드에 반영됐어요' : '오늘의 클립 발행 완료! 코칭 보드에 반영됐어요');
     }).catch(function(){
       b.published = false;
       b.logSynced = false;
@@ -979,6 +1365,8 @@
   function go(id){
     tabs.forEach(function(t){ t.classList.toggle('active', t.dataset.t === id); });
     panels.forEach(function(p){ p.classList.toggle('active', p.id === id); });
+    if(id === 't4') renderResult(state.build);
+    if(id === 't3') applyStepLabels(getBuildOutputType(state.build));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function togglePhoto(){
@@ -997,6 +1385,18 @@
     if(navigator.clipboard) navigator.clipboard.writeText(txt).catch(function(){});
     toast('클립보드에 문구 복사 완료!');
   }
+  function copyBlog(){
+    var res = state.textResult || buildTextResult(state.build);
+    var txt = res.title + '\n\n' + res.body;
+    if(navigator.clipboard) navigator.clipboard.writeText(txt).catch(function(){});
+    toast('블로그 원고를 복사했어요!');
+  }
+  function copyCards(){
+    var res = state.textResult || buildTextResult(state.build);
+    var txt = cardsAsText(res);
+    if(navigator.clipboard) navigator.clipboard.writeText(txt).catch(function(){});
+    toast('카드뉴스 문구를 복사했어요!');
+  }
   function openMp4(){
     if(state.build && state.build.mp4Url){
       window.open(state.build.mp4Url, '_blank', 'noopener');
@@ -1009,8 +1409,11 @@
   /* ── 초기화 ── */
   function init(){
     DEFAULT_COPY_TEXT = document.getElementById('copy-text').textContent;
+    DEFAULT_HOOK_TEXT = document.getElementById('phone-hook').textContent;
+    DEFAULT_SUB_TEXT = document.getElementById('phone-sub').textContent;
     var badge = document.getElementById('ver-badge');
     if(badge) badge.textContent = '독립 PWA ' + configVersion();
+    applyStepLabels(state.outputType);
 
     tabs.forEach(function(t){ t.addEventListener('click', function(){ go(t.dataset.t); }); });
     var cards = document.querySelectorAll('.topic-card');
@@ -1054,25 +1457,29 @@
     if(state.profile){ updateWho(); } else { openProfileModal('first'); }
 
     var savedBuild = loadJSON(BUILD_KEY, null);
-    if(savedBuild && typeof savedBuild === 'object' && savedBuild.localId) state.build = savedBuild;
+    if(savedBuild && typeof savedBuild === 'object' && savedBuild.localId){
+      state.build = savedBuild;
+      state.outputType = normalizeOutputType(savedBuild.outputType || 'video_first');
+    }
+    applyDefaultPlatforms(state.outputType);
 
     renderLocalStats();
     var b = state.build;
     if(b && b.status && b.status !== 'local' && b.status !== 'demo'){
-      renderSteps(b.status);
+      renderSteps(b.status, getBuildOutputType(b));
       if(b.status === 'queued' || b.status === 'processing'){
         if(state.profile && state.profile.consent && b.requestId && getEndpoint()){
           showBuildStatus('이전 제작 요청의 진행 상황을 확인하고 있어요 · 요청번호 ' + b.requestId, '');
           pollStatus(b);
         }
       } else if(b.status === 'done' || b.status === 'published'){
-        showBuildStatus('완성된 클립이 있어요! ④ 완성 클립에서 확인하세요.', 'ok');
-        applyPreview(b);
+        showBuildStatus('완성된 작품이 있어요! ④ 완성·발행에서 확인하세요.', 'ok');
+        renderResult(b);
       } else if(b.status === 'error'){
         showBuildStatus('이전 제작 요청에 문제가 있었어요. ② 내 이야기에서 다시 요청해 주세요.', 'err');
       }
     }
-    if(b) renderPublishButton();
+    renderPublishButton();
   }
 
   init();
