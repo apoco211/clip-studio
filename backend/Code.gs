@@ -1,6 +1,6 @@
 /**
  * ═══════════════════════════════════════════════════════════════════════════
- * 콘텐츠 스튜디오 v1.1 (clip-studio) — Google Sheet + Apps Script 0원 백엔드
+ * 콘텐츠 스튜디오 v1.2 (clip-studio) — Google Sheet + Apps Script 0원 백엔드
  * ═══════════════════════════════════════════════════════════════════════════
  *
  * ■ 구조 (전부 무료)
@@ -18,9 +18,12 @@
  *   GET  ?action=status&requestId=req_...      → 개별 제작 요청 상태 (학생 앱 폴링용)
  *   GET  ?action=ping                          → 연결 확인
  *   GET  &callback=함수명                      → JSONP 응답도 지원 (Apps Script GET CORS 우회)
- *   POST { action:"enqueue", studentId, nickname, topic, story, platforms, mode, disclosureAuto, outputType, consent }
+ *   POST { action:"enqueue", studentId, nickname, topic, story, platforms, mode, disclosureAuto, outputType,
+ *          sourceTypes:["industry","hot_issue"], industry, keyword, consent }
  *        mode: "marketing" | "affiliate" (기본 "marketing"), disclosureAuto: true/false
  *        outputType: "text_first" (글 먼저) | "video_first" (바로 영상, 기본값 · 기존 행 빈칸도 video_first)
+ *        sourceTypes(선택): 선택한 전략 소스 배열 — industry | hot_issue | hq_strategy (없어도 오류 없음)
+ *        industry · keyword(선택): ① 소재의 ‘내 업종’ 입력값 (없으면 빈칸, 없어도 오류 없음)
  *   POST { action:"log_publish", logId, studentId, nickname, topic, requestId, platforms, mode, disclosureAuto, outputType, consent }
  *   POST { action:"update_status", requestId, status, mp4Url, caption, videoDurationSec, workerNote }
  *
@@ -28,7 +31,7 @@
  *   · consent(공유 동의)가 true인 데이터만 저장·집계합니다. (동의 안 하면 브라우저 로컬에만 기록)
  *   · 저장 항목: 닉네임·studentId·주제·대본·플랫폼·발행 시각뿐. 실명·전화번호·비밀번호는 받지 않습니다.
  *   · 시트 이름(requests/logs)은 바꾸지 마세요. (바꾸려면 CLIP_CONFIG도 함께 수정)
- *   · 기존 v1.0 시트 호환: outputType 헤더가 없으면 ensureSheet_가 오른쪽 끝에 자동으로 추가합니다.
+ *   · 기존 v1.0/v1.1 시트 호환: 없는 헤더(outputType·sourceTypes·industry·keyword)는 ensureSheet_가 오른쪽 끝에 자동으로 추가합니다.
  *   · 배포: 확장 프로그램 → Apps Script → 배포 → 새 배포 → 웹 앱
  *           실행 계정 "나" / 액세스 "모든 사용자" → /exec URL 복사
  *           → index.html·admin.html 상단 CLIP_STUDIO_CONFIG.endpoint에 붙여넣기
@@ -45,7 +48,8 @@ var CLIP_CONFIG = {
 
 var REQUEST_HEADERS = [
   'requestId', 'createdAt', 'updatedAt', 'studentId', 'nickname', 'topic', 'story',
-  'platforms', 'mode', 'disclosureAuto', 'outputType', 'consent', 'status', 'mp4Url', 'caption', 'videoDurationSec', 'workerNote'
+  'platforms', 'mode', 'disclosureAuto', 'outputType', 'consent', 'status', 'mp4Url', 'caption', 'videoDurationSec', 'workerNote',
+  'sourceTypes', 'industry', 'keyword'
 ];
 
 var LOG_HEADERS = [
@@ -68,7 +72,7 @@ function doGet(e) {
     if (action === 'summary') out = handleSummary_();
     else if (action === 'queue') out = handleQueue_(p);
     else if (action === 'status') out = handleStatus_(p);
-    else if (action === 'ping') out = { ok: true, data: { service: 'content-studio-backend', version: 'v1.1', time: new Date().toISOString() } };
+    else if (action === 'ping') out = { ok: true, data: { service: 'content-studio-backend', version: 'v1.2', time: new Date().toISOString() } };
     else out = { ok: false, code: 'unknown_action', message: '지원하지 않는 action 입니다.' };
     return jsonOut_(out, callback);
   } catch (err) {
@@ -111,6 +115,9 @@ function handleEnqueue_(body) {
   var mode = normalizeMode_(body.mode);
   var disclosureAuto = (mode === 'affiliate') && isTrue_(body.disclosureAuto);
   var outputType = normalizeOutputType_(body.outputType);
+  var sourceTypes = normalizeSourceTypes_(body.sourceTypes);
+  var industry = cleanStr_(body.industry, 80);
+  var keyword = cleanStr_(body.keyword, 80);
   if (!nickname) return { ok: false, code: 'missing_nickname', message: '닉네임이 필요합니다.' };
   if (!topic) return { ok: false, code: 'missing_topic', message: '주제(topic)가 필요합니다.' };
   if (!studentId) studentId = 'stu_' + Utilities.getUuid().replace(/-/g, '').slice(0, 10);
@@ -138,9 +145,12 @@ function handleEnqueue_(body) {
       mp4Url: '',
       caption: '',
       videoDurationSec: '',
-      workerNote: ''
+      workerNote: '',
+      sourceTypes: sourceTypes.join(','),
+      industry: industry,
+      keyword: keyword
     });
-    return { ok: true, data: { requestId: requestId, status: 'queued', mode: mode, disclosureAuto: disclosureAuto, outputType: outputType, createdAt: iso } };
+    return { ok: true, data: { requestId: requestId, status: 'queued', mode: mode, disclosureAuto: disclosureAuto, outputType: outputType, sourceTypes: sourceTypes, industry: industry, keyword: keyword, createdAt: iso } };
   } finally {
     lock.releaseLock();
   }
@@ -589,6 +599,9 @@ function requestToJson_(obj) {
     mode: normalizeMode_(obj.mode),
     disclosureAuto: isTrue_(obj.disclosureAuto),
     outputType: normalizeOutputType_(obj.outputType),
+    sourceTypes: normalizeSourceTypes_(obj.sourceTypes),
+    industry: cleanStr_(obj.industry, 80),
+    keyword: cleanStr_(obj.keyword, 80),
     consent: isTrue_(obj.consent),
     status: cleanStr_(obj.status, 20) || 'queued',
     mp4Url: cleanStr_(obj.mp4Url, 1000),
@@ -625,6 +638,25 @@ function normalizeMode_(v) {
 function normalizeOutputType_(v) {
   var s = cleanStr_(v, 20).toLowerCase();
   return s === 'text_first' ? 'text_first' : 'video_first';
+}
+
+/** v1.2 소재 소스 3종: industry | hot_issue | hq_strategy. 배열/쉼표 문자열 모두 허용, 모르는 값은 무시. */
+var VALID_SOURCE_TYPES = ['industry', 'hot_issue', 'hq_strategy'];
+function normalizeSourceTypes_(val) {
+  var arr;
+  if (val === null || val === undefined || val === '') arr = [];
+  else if (Object.prototype.toString.call(val) === '[object Array]') arr = val;
+  else arr = String(val).split(',');
+  var found = [];
+  for (var i = 0; i < arr.length; i++) {
+    var s = String(arr[i] === null || arr[i] === undefined ? '' : arr[i]).trim().toLowerCase();
+    if (VALID_SOURCE_TYPES.indexOf(s) !== -1 && found.indexOf(s) === -1) found.push(s);
+  }
+  var out = [];
+  for (var k = 0; k < VALID_SOURCE_TYPES.length; k++) {
+    if (found.indexOf(VALID_SOURCE_TYPES[k]) !== -1) out.push(VALID_SOURCE_TYPES[k]);
+  }
+  return out;
 }
 
 function cleanStr_(v, max) {

@@ -7,7 +7,7 @@
 <title>콘텐츠 스튜디오 — 코칭 보드</title>
 <script>
   /* ── 전원 공통 설정: index.html과 같은 Apps Script 웹 앱 URL을 여기에도 넣어 주세요 ── */
-  window.CLIP_STUDIO_CONFIG = { endpoint: "", version: "v1.1" };
+  window.CLIP_STUDIO_CONFIG = { endpoint: "", version: "v1.2" };
 </script>
 <style>
   @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
@@ -129,7 +129,7 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">🎨 콘텐츠 스튜디오 <span class="badge" id="ver-badge">코칭 보드 v1.1</span></div>
+    <div class="brand">🎨 콘텐츠 스튜디오 <span class="badge" id="ver-badge">코칭 보드 v1.2</span></div>
     <a class="top-link" href="index.html">← 학생 앱</a>
   </header>
 
@@ -177,7 +177,7 @@
       <div class="empty-state">불러오는 중…</div>
     </section>
 
-    <div class="foot-note">콘텐츠 스튜디오 v1.1 · 0원 구조 · Google Sheet + Apps Script Web App · 5분마다 자동 새로고침</div>
+    <div class="foot-note">콘텐츠 스튜디오 v1.2 · 0원 구조 · Google Sheet + Apps Script Web App · 5분마다 자동 새로고침</div>
   </main>
 
 <script>
@@ -186,7 +186,7 @@
   var STALE_DAYS_DEFAULT = 3;
   var state = { loading: false, mode: 'sample', payload: null, students: [], meta: null, selectedMode: 'all' };
 
-  function configVersion(){ return String(CFG.version || 'v1.1'); }
+  function configVersion(){ return String(CFG.version || 'v1.2'); }
   function getEndpoint(){ return String(CFG.endpoint || '').trim(); }
   function pad2(n){ return (n < 10 ? '0' : '') + n; }
 
