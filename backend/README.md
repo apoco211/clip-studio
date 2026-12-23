@@ -1,4 +1,4 @@
-# 콘텐츠 스튜디오 v1.2 (clip-studio) — 0원 백엔드 세팅 가이드 (Google Sheet + Apps Script)
+# 콘텐츠 스튜디오 v1.3 (clip-studio) — 0원 백엔드 세팅 가이드 (Google Sheet + Apps Script)
 
 전부 무료로 돌아가는 구조입니다. 유료 서비스·서버·DB가 필요 없습니다.
 
@@ -49,7 +49,7 @@
 
    ```html
    <script>
-     window.CLIP_STUDIO_CONFIG = { endpoint: "https://script.google.com/macros/s/여기까지/exec", version: "v1.2" };
+     window.CLIP_STUDIO_CONFIG = { endpoint: "https://script.google.com/macros/s/여기까지/exec", version: "v1.3" };
    </script>
    ```
 
@@ -68,7 +68,7 @@
 
 | 확인 | 주소 | 정상 응답 예 |
 |---|---|---|
-| 연결 | `WEB_APP_URL?action=ping` | `{"ok":true,"data":{"service":"content-studio-backend","version":"v1.2",...}}` |
+| 연결 | `WEB_APP_URL?action=ping` | `{"ok":true,"data":{"service":"content-studio-backend","version":"v1.3",...}}` |
 | 집계(빈 시트) | `WEB_APP_URL?action=summary` | `{"ok":true,"data":{...,"students":[]}}` |
 | 대기열 | `WEB_APP_URL?action=queue` | `{"ok":true,"data":{"count":0,"requests":[]}}` |
 
@@ -100,6 +100,9 @@
 | `sourceTypes` | v1.2 소재 소스 (쉼표 구분: `industry,hot_issue,hq_strategy`). 선택 필드 — 기존 행·생략 시 빈칸 |
 | `industry` | v1.2 ① 소재 `내 업종` 입력값 (최대 80자). 선택 필드 — 없으면 빈칸 |
 | `keyword` | v1.2 ① 소재 `핵심 키워드` 입력값 (최대 80자). 선택 필드 — 없으면 빈칸 |
+| `bridgeLine` | v1.3 핫이슈 ↔ 내 사진 브리징 1줄 (최대 200자). 선택 필드 — 기존 행·생략 시 빈칸 |
+| `voiceClipName` | v1.3 내 목소리 10초 업로드 파일명 (최대 200자). 선택 필드 — 빈칸이면 사무실 PC Edge TTS 자동 폴백 |
+| `aiDisclosureChecked` | v1.3 네이버 AI 활용 표기 확인 체크 (`TRUE`/`FALSE`, 2026-06-29 강화 기준 대응). 선택 필드 — 기존 행·생략 시 `FALSE` |
 | `consent` | 공유 동의 여부 (`TRUE`만 저장) |
 | `status` | `queued` → `processing` → `done` / `error` / `published` |
 | `mp4Url` | 완성 MP4 주소 (워커가 기록) |
@@ -141,7 +144,7 @@ POST는 CORS preflight를 피하려고 `Content-Type: text/plain;charset=utf-8`�
 ```bash
 curl -s -X POST "WEB_APP_URL" \
   -H "Content-Type: text/plain;charset=utf-8" \
-  -d '{"action":"enqueue","studentId":"stu_abc123","nickname":"꽃집사장님","topic":"단골 손님이 친구를 데려오는 진짜 이유","story":"우리 가게는 매주 화요일 원두를 직접 볶아요.","platforms":["naver_blog","instagram"],"mode":"marketing","disclosureAuto":false,"outputType":"text_first","sourceTypes":["industry","hq_strategy"],"industry":"카페","keyword":"원두","consent":true}'
+  -d '{"action":"enqueue","studentId":"stu_abc123","nickname":"꽃집사장님","topic":"단골 손님이 친구를 데려오는 진짜 이유","story":"우리 가게는 매주 화요일 원두를 직접 볶아요.","platforms":["naver_blog","instagram"],"mode":"marketing","disclosureAuto":false,"outputType":"text_first","sourceTypes":["industry","hq_strategy"],"industry":"카페","keyword":"원두","bridgeLine":"연말 마감으로 바쁜 지금도, 매주 화요일 원두를 직접 볶는 마음은 그대로입니다.","voiceClipName":"my_voice_10s.m4a","aiDisclosureChecked":true,"consent":true}'
 ```
 
 ```bash
@@ -163,8 +166,11 @@ curl -s -X POST "WEB_APP_URL" \
 - `outputType`: `"text_first"` (📝 글 먼저) | `"video_first"` (🎬 바로 영상, 기본값 · 빈칸도 `video_first`)
 - `sourceTypes` (선택, v1.2): 선택한 전략 소스 배열 — `["industry","hot_issue","hq_strategy"]` 중 0~3개. 쉼표 구분 문자열도 허용, 모르는 값은 무시. **생략해도 오류 없음** (빈 배열 `[]`로 저장)
 - `industry` · `keyword` (선택, v1.2): ① 소재의 `내 업종` · `핵심 키워드` 입력값 (각 최대 80자). **생략해도 오류 없음** (빈 문자열 `""`로 저장)
+- `bridgeLine` (선택, v1.3): 핫이슈 ↔ 내 사진 브리징 1줄 (최대 200자). **생략해도 오류 없음** (빈 문자열 `""`로 저장)
+- `voiceClipName` (선택, v1.3): 내 목소리 10초 업로드 파일명 (최대 200자). 파일 내용은 보내지 않습니다. 빈칸이면 사무실 PC Edge TTS 자동 폴백. **생략해도 오류 없음** (`""`로 저장)
+- `aiDisclosureChecked` (선택, v1.3): `true` | `false` — 네이버 AI 생성/보조 활용 표기 확인 체크 (2026-06-29 강화 기준 대응). **생략해도 오류 없음** (`false`로 저장)
 
-응답: `{"ok":true,"data":{"requestId":"req_...","status":"queued","mode":"marketing","disclosureAuto":false,"outputType":"text_first","sourceTypes":["industry","hq_strategy"],"industry":"카페","keyword":"원두","createdAt":"..."}}`
+응답: `{"ok":true,"data":{"requestId":"req_...","status":"queued","mode":"marketing","disclosureAuto":false,"outputType":"text_first","sourceTypes":["industry","hq_strategy"],"industry":"카페","keyword":"원두","bridgeLine":"연말 마감으로...","voiceClipName":"my_voice_10s.m4a","aiDisclosureChecked":true,"createdAt":"..."}}`
 
 ### POST `log_publish`
 
@@ -225,8 +231,8 @@ py worker\compose_clip.py --video inputs\silent_9x16.mp4 --text-file inputs\scri
 
 ## 6. 개인정보·보안 메모
 
-- 기존 v1.0/v1.1 시트에 `outputType`·`sourceTypes`·`industry`·`keyword` 컬럼이 없으면 `ensureSheet_`가 머리글을 오른쪽 끝에 자동으로 덧붙여 호환됩니다. 빈칸은 `outputType` → `video_first`, `sourceTypes` → `[]`, `industry`/`keyword` → `""`로 해석합니다.
-- 수집 항목은 **닉네임·기기 ID·주제·대본·플랫폼·모드·대가성 문구 체크·출력 갈래(`outputType`)·소재 소스(`sourceTypes`·`industry`·`keyword`)·발행 시각**뿐입니다. 실명·전화번호·비밀번호·계정 로그인 정보는 받지 않습니다. 앱 입력창에도 "실명·전화번호·민감정보는 적지 마세요" 안내가 있습니다. 대본(`story`)은 제작 큐를 통해 워커에 전달되므로, 대본에도 민감정보를 적지 않도록 안내해 주세요.
+- 기존 v1.0/v1.1/v1.2 시트에 `outputType`·`sourceTypes`·`industry`·`keyword`·`bridgeLine`·`voiceClipName`·`aiDisclosureChecked` 컬럼이 없으면 `ensureSheet_`가 머리글을 오른쪽 끝에 자동으로 덧붙여 호환됩니다. (v1.2 20열 시트 → v1.3 23열, 기존 열 순서·기존 행 보존) 빈칸은 `outputType` → `video_first`, `sourceTypes` → `[]`, `industry`/`keyword`/`bridgeLine`/`voiceClipName` → `""`, `aiDisclosureChecked` → `false`로 해석합니다.
+- 수집 항목은 **닉네임·기기 ID·주제·대본·플랫폼·모드·대가성 문구 체크·출력 갈래(`outputType`)·소재 소스(`sourceTypes`·`industry`·`keyword`)·브리징 1줄(`bridgeLine`)·내 목소리 파일명(`voiceClipName`)·AI 활용 표기 확인(`aiDisclosureChecked`)·발행 시각**뿐입니다. 실명·전화번호·비밀번호·계정 로그인 정보·음성 파일 내용은 받지 않습니다. 앱 입력창에도 "실명·전화번호·민감정보는 적지 마세요" 안내가 있습니다. 대본(`story`)은 제작 큐를 통해 워커에 전달되므로, 대본에도 민감정보를 적지 않도록 안내해 주세요.
 - 공유 동의는 **체크박스 옵트인**이며, 해제하면 이후 기록은 서버로 전송되지 않습니다. (이미 전송된 기록은 시트에 남아 있으니 필요하면 시트에서 삭제)
 - `mode=affiliate`(브랜드 커넥트·제휴 모드)에서는 **공정위 대가성 문구 자동 삽입 체크** 여부를 `disclosureAuto`로 함께 저장합니다. 문구 삽입 자체(콘텐츠 생성)는 워커·피클 몫이고, 이 백엔드는 그 체크값을 기록·전달합니다.
 - `apoco211/clip-studio`는 공개 저장소이고 GitHub Pages 주소도 공개입니다. 따라서 `endpoint` URL을 아는 사람은 누구나 호출할 수 있습니다. **수강생 닉네임 외의 개인정보는 적지 않도록** 안내해 주세요.
